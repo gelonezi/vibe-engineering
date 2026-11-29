@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web bridge test</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; color: #1e1b4b; }
+  h1 { font-size: 1.4rem; }
+  button { font: inherit; padding: .5rem 1rem; margin: 0 .5rem .5rem 0; border: 0; border-radius: .5rem; background: #4f46e5; color: #fff; cursor: pointer; }
+  button.quiet { background: #e0e7ff; color: #1e1b4b; }
+  li { font-family: ui-monospace, monospace; font-size: .85rem; }
+  #said { min-height: 1.5rem; }
+  @media (prefers-color-scheme: dark) { body { background: #0f0e1a; color: #e0e7ff; } button.quiet { background: #312e81; color: #e0e7ff; } }
+</style>
+<script type="module" src="/page.js"></script>
+</head>
+<body>
+<h1>Web bridge test</h1>
+<p>A throwaway page. Each button names a step and an item; the server writes the words and the bridge sends them to the Claude Code session that started it.</p>
+<p>
+  <button id="echo" class="quiet" data-step="echo" data-item="none">Say pong</button>
+  <button id="skill" data-step="promote-ready" data-item="sandbox-1">Write the spec (Sandbox)</button>
+</p>
+<p id="said" role="status"></p>
+<h2>Presses</h2>
+<ul id="presses"></ul>
+<h2>Turns</h2>
+<ul id="turns"></ul>
+</body>
+</html>

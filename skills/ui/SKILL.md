@@ -86,7 +86,14 @@ a panel beside the chat.
 
 Run `bash scripts/next.sh board <projectId>`. It prints one line per item:
 
-`<itemId>\t<status>\t<type>\t<number>\t<repo>\t<subDone>/<subTotal>\t<steps>\t<title>`
+`<itemId>\t<status>\t<type>\t<number>\t<repo>\t<subDone>/<subTotal>\t<steps>\t<sections>\t<prNumber>\t<prUrl>\t<checks>\t<feedback>\t<title>`
+
+The title is always last. The five columns before it are for the web app's
+cards. Two of them help here too: `<sections>` shows which of the item's
+`## Idea`, `## High-level design` and `## Spec` are written, as `I`, `H` and
+`S` with `-` for a missing one, and `<checks>` is the pull request's checks
+(`pass`, `fail`, `pending`, `none`, or `-` without one). Give the checks of an
+item in progress or in review in one word.
 
 `<steps>` is a comma-separated list of `<skill>:<label>`, or `-` when nothing
 is started from here: a Done item, an item with no status, a pull request on

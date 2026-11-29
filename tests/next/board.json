@@ -10,7 +10,8 @@
        "name": "Draft"
       },
       "content": {
-       "title": "An idea"
+       "title": "An idea",
+       "body": "## Idea\n\nSell more socks."
       }
      },
      {
@@ -52,7 +53,8 @@
        },
        "closedByPullRequestsReferences": {
         "nodes": []
-       }
+       },
+       "body": "## Idea\n\nx\n\n## High-level design\n\ny\n\n## Spec\n\nz"
       }
      },
      {
@@ -73,7 +75,8 @@
        },
        "closedByPullRequestsReferences": {
         "nodes": []
-       }
+       },
+       "body": "## Idea  \r\n\r\nx\r\n## High-level design\r\n\r\n## Specification\r\n"
       }
      },
      {
@@ -204,13 +207,26 @@
           "state": "MERGED",
           "repository": {
            "nameWithOwner": "me/shop"
-          }
+          },
+          "url": "https://github.com/me/shop/pull/80"
          },
          {
           "number": 90,
           "state": "OPEN",
           "repository": {
            "nameWithOwner": "me/other"
+          },
+          "url": "https://github.com/me/other/pull/90",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "ERROR"
+              }
+             }
+            }
+           ]
           }
          }
         ]
@@ -268,7 +284,8 @@
        "title": "A PR on the board",
        "repository": {
         "nameWithOwner": "me/shop"
-       }
+       },
+       "body": "## Idea"
       }
      },
      {
@@ -437,6 +454,28 @@
        "closedByPullRequestsReferences": {
         "nodes": []
        }
+      }
+     },
+     {
+      "id": "P20",
+      "type": "ISSUE",
+      "fieldValueByName": {
+       "name": "In review"
+      },
+      "content": {
+       "number": 20,
+       "title": "Feedback that could not be read",
+       "repository": {
+        "nameWithOwner": "me/shop"
+       },
+       "subIssuesSummary": {
+        "total": 0,
+        "completed": 0
+       },
+       "closedByPullRequestsReferences": {
+        "nodes": []
+       },
+       "body": "## Idea\n## High-level design\n## Spec"
       }
      }
     ]

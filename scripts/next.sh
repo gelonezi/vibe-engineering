@@ -7,7 +7,7 @@
 # Usage: next.sh <command> [args]
 #
 #   board <projectId>                   One line per item, in board order:
-#                                       "<itemId>\t<status>\t<type>\t<number>\t<repo>\t<subDone>/<subTotal>\t<steps>\t<title>"
+#                                       "<itemId>\t<status>\t<type>\t<number>\t<repo>\t<subDone>/<subTotal>\t<steps>\t<sections>\t<prNumber>\t<prUrl>\t<checks>\t<feedback>\t<title>"
 #   steps <status> [type] [subTotal] [pr]
 #                                       The steps alone, for one item: "<steps>"
 #
@@ -16,6 +16,18 @@
 # status, a pull request added to the board, or a parent whose sub-issues carry
 # the work. <type> is DRAFT_ISSUE, ISSUE or PULL_REQUEST, and <number> and
 # <repo> are "-" for a draft issue. Labels never hold a comma or a colon.
+#
+# The columns for the app's cards come before the title, which stays last:
+#   <sections> is three letters, I, H and S, one for each of the item's
+#     "## Idea", "## High-level design" and "## Spec" headings, with "-" in
+#     place of one its text lacks: "IH-". A pull request on the board gets "---".
+#   <prNumber> and <prUrl> are the item's open pull request, found as <pr> is
+#     below, or "-".
+#   <checks> is that pull request's checks in one word: pass, fail, pending
+#     or none; "-" without one.
+#   <feedback> is <pr> as `board` found it: comments, open, unknown (a pull
+#     request in review whose feedback could not be read, which <pr> also
+#     calls "-"), or "-" without a pull request.
 #
 # <pr> is what the item's open pull request says: "comments" when there is
 # review feedback to act on, "open" when there is none, or "-" when no open
@@ -105,11 +117,14 @@ case "$cmd" in
                 fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
                 content {
                   __typename
-                  ... on DraftIssue { title }
+                  ... on DraftIssue { title body }
                   ... on Issue {
-                    number title repository { nameWithOwner } subIssuesSummary { total completed }
+                    number title body repository { nameWithOwner } subIssuesSummary { total completed }
                     closedByPullRequestsReferences(first: 5, includeClosedPrs: false) {
-                      nodes { number state repository { nameWithOwner } }
+                      nodes {
+                        number state url repository { nameWithOwner }
+                        commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+                      }
                     }
                   }
                   ... on PullRequest { number title repository { nameWithOwner } }
@@ -119,7 +134,11 @@ case "$cmd" in
           }
         }
       }' \
-      --jq '.data.node.items.nodes[]? | [
+      --jq 'def checks: (.commits.nodes[0].commit.statusCheckRollup.state // "")
+              | if . == "SUCCESS" then "pass" elif . == "FAILURE" or . == "ERROR" then "fail"
+                elif . == "PENDING" or . == "EXPECTED" then "pending" else "none" end;
+        def has($h): any(.[]; . == $h);
+        .data.node.items.nodes[]? | [
         .id,
         (.fieldValueByName.name // "~"),
         ((.fieldValueByName.name // "~") | ascii_downcase),
@@ -129,6 +148,13 @@ case "$cmd" in
         "\(.content.subIssuesSummary.completed // 0)/\(.content.subIssuesSummary.total // 0)",
         ([.content.closedByPullRequestsReferences.nodes[]? | select(.state == "OPEN")
           | "\(.repository.nameWithOwner)#\(.number)"] | first // "-"),
+        ([.content.closedByPullRequestsReferences.nodes[]? | select(.state == "OPEN")
+          | "\(.url) \(checks)"] | first // "- -"),
+        (if .type == "PULL_REQUEST" then "---"
+         else [(.content.body // "") | split("\n")[] | sub("[ \t\r]+$"; "")]
+           | (if has("## Idea") then "I" else "-" end)
+           + (if has("## High-level design") then "H" else "-" end)
+           + (if has("## Spec") then "S" else "-" end) end),
         (.content.title // "")
       ] | @tsv')"
     [ -n "$rows" ] || exit 0
@@ -145,9 +171,9 @@ case "$cmd" in
     safe_repo() { case "$1" in */*) ;; *) return 1 ;; esac; case "$1" in *[!A-Za-z0-9._/-]*) return 1 ;; esac; }
 
     # Call 2: the open pull requests of each repository, as
-    # "<repo>\t<headBranch>\t<number>" lines.
+    # "<repo>\t<headBranch>\t<number>\t<url> <checks>" lines.
     repos=" "; query=""; k=0
-    while IFS=$'\t' read -r id status low type number repo subs linked title; do
+    while IFS=$'\t' read -r id status low type number repo subs linked lmeta sections title; do
       stage_of "$low" "$type" "$number" "$subs"
       [ -n "$stage" ] || continue
       safe_repo "$repo" || continue
@@ -155,35 +181,42 @@ case "$cmd" in
       repos="$repos$repo "
       query="$query r$k: repository(owner: \"${repo%%/*}\", name: \"${repo#*/}\") {
         nameWithOwner
-        pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { number headRefName } }
+        pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {
+          nodes { number headRefName url commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }
+        }
       }"
       k=$((k + 1))
     done <<< "$rows"
     open_prs=""
     if [ -n "$query" ]; then
       open_prs="$(gh api graphql -f query="query { $query }" \
-        --jq '.data[]? | select(. != null) | .nameWithOwner as $r
-          | .pullRequests.nodes[] | "\($r)\t\(.headRefName)\t\(.number)"' \
+        --jq 'def checks: (.commits.nodes[0].commit.statusCheckRollup.state // "")
+                | if . == "SUCCESS" then "pass" elif . == "FAILURE" or . == "ERROR" then "fail"
+                  elif . == "PENDING" or . == "EXPECTED" then "pending" else "none" end;
+          .data[]? | select(. != null) | .nameWithOwner as $r
+          | .pullRequests.nodes[] | "\($r)\t\(.headRefName)\t\(.number)\t\(.url) \(checks)"' \
         </dev/null 2>/dev/null || true)"
     fi
 
-    # Sets `found` to the issue's pull request, as "<repo>#<number>", or "-".
+    # Sets `found` to the issue's pull request, as "<repo>#<number>", or "-",
+    # and `meta` to its "<url> <checks>", or "- -". $3 and $4 are the pull
+    # request found by its Closes line, and its meta.
     pr_for() {
-      local r head n
-      found="$3"
-      while IFS=$'\t' read -r r head n; do
+      local r head n m
+      found="$3"; meta="$4"
+      while IFS=$'\t' read -r r head n m; do
         [ "$r" = "$1" ] || continue
-        case "$head" in "feature/$2-"*) found="$r#$n"; return ;; esac
+        case "$head" in "feature/$2-"*) found="$r#$n"; meta="$m"; return ;; esac
       done <<< "$open_prs"
     }
 
     # Call 3: the feedback state of each pull request in review, as
     # "<repo>#<number>\t<comments|open>" lines.
     query=""; k=0; wanted=" "
-    while IFS=$'\t' read -r id status low type number repo subs linked title; do
+    while IFS=$'\t' read -r id status low type number repo subs linked lmeta sections title; do
       stage_of "$low" "$type" "$number" "$subs"
       [ "$stage" = "in review" ] || continue
-      pr_for "$repo" "$number" "$linked"
+      pr_for "$repo" "$number" "$linked" "$lmeta"
       [ "$found" != "-" ] && safe_repo "${found%#*}" || continue
       case "$wanted" in *" $found "*) continue ;; esac
       wanted="$wanted$found "
@@ -229,26 +262,28 @@ case "$cmd" in
 
     # Bash folds empty tab-separated fields together, so the query writes "~"
     # for an empty one, and it is turned back into an empty field here.
-    while IFS=$'\t' read -r id status low type number repo subs linked title; do
+    while IFS=$'\t' read -r id status low type number repo subs linked lmeta sections title; do
       [ "$status" = "~" ] && status=""
       [ "$type" = "~" ] && type=""
-      pr="-"
+      pr="-"; said="-"; pr_number="-"; pr_url="-"; checks="-"
       stage_of "$low" "$type" "$number" "$subs"
       if [ -n "$stage" ]; then
-        pr_for "$repo" "$number" "$linked"
+        pr_for "$repo" "$number" "$linked" "$lmeta"
         if [ "$found" != "-" ]; then
-          pr="open"
+          pr="open"; said="open"
+          pr_number="${found##*#}"; pr_url="${meta% *}"; checks="${meta##* }"
           if [ "$stage" = "in review" ]; then
-            pr="-"   # Unless call 3 answered for it: then there's no way to tell.
+            pr="-"; said="unknown"   # Unless call 3 answered for it: then there's no way to tell.
             while IFS=$'\t' read -r which state; do
-              [ "$which" = "$found" ] && pr="$state"
+              [ "$which" = "$found" ] && { pr="$state"; said="$state"; }
             done <<< "$feedback"
           fi
         fi
       fi
       steps_for "$low" "$type" "${subs#*/}" "$pr"
-      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-        "$id" "$status" "$type" "$number" "$repo" "$subs" "$steps" "$title"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+        "$id" "$status" "$type" "$number" "$repo" "$subs" "$steps" \
+        "$sections" "$pr_number" "$pr_url" "$checks" "$said" "$title"
     done <<< "$rows"
     ;;
 

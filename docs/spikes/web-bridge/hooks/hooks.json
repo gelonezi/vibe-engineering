@@ -1,0 +1,5 @@
+{
+  "description": "Throwaway test of the web bridge. Never released.",
+  "hooks": {},
+  "modules": ["./bridge.tsx"]
+}

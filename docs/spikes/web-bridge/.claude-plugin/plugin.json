@@ -1,0 +1,5 @@
+{
+  "name": "web-bridge-spike",
+  "version": "0.0.0",
+  "description": "Throwaway test: a web page starts a step in the Claude Code session that opened it. Never released; see docs/spikes/web-bridge.md."
+}

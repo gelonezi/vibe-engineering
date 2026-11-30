@@ -23,12 +23,33 @@
   <span class="grow"></span>
   <span id="read-at" class="muted small" aria-live="polite"></span>
   <button type="button" class="ghost" id="refresh">Refresh</button>
+  <nav class="views" aria-label="Screens">
+    <a href="#board" id="nav-board" class="nav-link">Board</a>
+    <a href="#guide" id="nav-guide" class="nav-link">Guide</a>
+  </nav>
   <button type="button" class="ghost" id="theme" aria-pressed="false">Dark theme</button>
   <span id="connection" class="pill pill-off"><span class="dot"></span><span>Connecting…</span></span>
 </header>
 
 <main id="main">
   <section id="notice" class="notice" hidden role="status"></section>
+
+  <section id="guide-view" class="guide" hidden aria-labelledby="guide-title">
+    <div class="guide-intro">
+      <h1 id="guide-title">How the workflow works</h1>
+      <p>The board has six columns. A skill moves an item along each arrow, and writes what it learned into the item, so the next step starts from real context.</p>
+    </div>
+    <div class="guide-body">
+      <nav class="guide-steps" aria-label="The steps, in order" id="guide-steps"></nav>
+      <article class="guide-step" id="guide-step" aria-live="polite"></article>
+    </div>
+    <h2>Around the flow</h2>
+    <div class="guide-grid" id="guide-helpers"></div>
+    <h2>The rules every skill keeps</h2>
+    <div class="guide-grid" id="guide-rules"></div>
+  </section>
+
+  <div id="board-view">
 
   <div class="map-scroll">
     <section class="map" aria-label="The workflow">
@@ -65,6 +86,7 @@
 
   <div class="board-scroll">
     <div class="board" id="board" aria-live="polite"></div>
+  </div>
   </div>
 </main>
 

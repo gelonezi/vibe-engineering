@@ -97,7 +97,8 @@ A template is the project standard applied before the first commit.
   Claude Code, with a button for each item's next step that starts the skill
   in the same session. Where the app can't run, the same steps in the chat.
   `start-here` can open it once the first item exists.
-- [ ] The app's Guide screen: every step, what it picks up, writes and asks.
+- [x] The app's Guide screen: every step, what it picks up, writes and asks,
+  and the rules every skill keeps.
 - [ ] The app's Health check: GitHub access and the companion plugins, with a
   fix for each thing that is off.
 - [ ] The app's Item page, and the review checklist ticked in the app.

@@ -71,7 +71,7 @@ if [ "$(GH_STUB_LOG=/dev/null board "$long")" != "$(for i in 0 1 2 3 4 5 6 7 8 9
   fail=1
 fi
 
-# The panel runs `board` on every refresh, so it must not start a process for
+# The app runs `board` on every refresh, so it must not start a process for
 # each item, each repository or each pull request. Count the processes one run
 # starts on the fixture board and on the long board: the two numbers must be
 # equal.

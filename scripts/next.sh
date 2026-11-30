@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What comes next for each item on a vibe-engineering board: the one place
 # that maps a column to the skill that moves an item out of it. The ui skill
-# and the side panel both read it, so they can never disagree. Needs only gh;
+# and the app both read it, so they can never disagree. Needs only gh;
 # no jq.
 #
 # Usage: next.sh <command> [args]

@@ -172,7 +172,7 @@ now is the fix on the pull request.
 7. Delete the file, whatever the user answered. If they said no, nothing is
    resolved.
 
-Resolving the threads turns **Fix comments** off in the board's side panel
+Resolving the threads turns **Fix comments** off in the board app
 only when nothing else keeps it on. The button also shows while a reviewer's
 latest verdict requests changes, and after a review with only text or other
 text from someone else, until the next commit. A review that requested changes

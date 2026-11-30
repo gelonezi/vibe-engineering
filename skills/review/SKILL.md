@@ -144,7 +144,7 @@ Posting is visible to everyone on the PR, so post only what the user picked.
 
    **If no comment is picked** (nothing is ticked, and the user named none),
    post nothing. Don't write a payload and don't run `pr-review`. A review with
-   only its text would keep **Fix comments** on in the board's side panel until
+   only its text would keep **Fix comments** on in the board app until
    the next commit, with nothing to fix. Delete `.vibe/review-<prNumber>.md`
    and go to step 7.
 2. Write them to a new temporary file (`mktemp`) as one review, in GitHub's format:

@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Show the vibe-engineering board beside the chat, with a button for each item's next step, or list the board and its next steps in the chat when the side panel isn't available. Use when the user asks to open the UI, the panel, the dashboard or the board view, asks what's next, where things stand, which item to work on, what is waiting for them, or wants help choosing the right vibe-engineering skill.
+description: Open the vibe-engineering app, a web page on the user's own computer that shows the board by column with a button for each item's next step, or list the board and its next steps in the chat when the app can't run. Use when the user asks to open the app, the web app, the UI, the board page, the panel, the dashboard or the board view, asks what's next, where things stand, which item to work on, what is waiting for them, or wants help choosing the right vibe-engineering skill.
 ---
 
 # vibe-engineering:ui
@@ -11,21 +11,24 @@ to remember which skill moves which column. The flow is described in
 
 There are two ways to show it, and the user gets the same steps from both:
 
-- **The side panel.** A pane beside the chat that lists the items by column,
-  each with a button for its next step. A button sends an ordinary prompt that
-  names the skill, the item and the board. It's drawn by Claude Code 2.1.287
-  and later, on the user's own computer, and the panel's tool,
-  `mcp__vibe-engineering__show_board`, exists only there. The panel also adds
-  the `/vibe-board` command, which opens it on the board it showed last, at
-  any terminal width.
+- **The app.** A web page that Node serves on the user's own computer, for
+  this Claude Code session alone. It shows the workflow as a map, the items by
+  column, which of their sections are written and their pull requests, and a
+  button for each item's next step. A button sends an ordinary prompt that
+  names the skill, the item and the board to this session, as if the user had
+  typed it; where the step can't run here, the button copies the words
+  instead. It needs Claude Code 2.1.287 or later and Node.js 22 or later, on
+  the user's own computer. Its tool, `mcp__vibe-engineering__show_board`,
+  exists only there. It also adds the `/vibe-board` command, which opens it on
+  the board it showed last.
 - **The chat guide.** The same board and steps as text, then a short list to
-  pick the next step from. Used whenever the panel can't be shown.
+  pick the next step from. Used whenever the app can't run.
 
 This skill only reads the board. Every change is made by the skill the user
 picks, with that skill's own checks and questions.
 
 Every GitHub call goes through the scripts in the plugin's `scripts/` folder.
-Run them with `bash <skill-dir>/../../scripts/<name>.sh`; the steps below
+Run them with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/<name>.sh`; the steps below
 shorten that to `bash scripts/<name>.sh`. Never guess IDs: get each one from a
 script's output.
 
@@ -52,7 +55,7 @@ per match: `<number>\t<id>\t<title>\t<public>\t<url>`.
 
 If the user didn't name one:
 
-- **The panel's tool is available:** call it with no arguments. The panel
+- **The app's tool is available:** call it with no arguments. The app
   remembers the board it showed last in this folder. If the result starts
   with `NO_BOARD`, ask the user which board to show and wait. Otherwise say in
   one line which board it shows, and that they can press **Change board** or
@@ -63,24 +66,23 @@ If the user didn't name one:
 
 If the user has no board yet, offer `vibe-engineering:create-board` and stop.
 
-## 3. Open the side panel
+## 3. Open the app
 
 If the tool `mcp__vibe-engineering__show_board` is available, call it with the
 board's `projectId`, `title` and `url` from step 2. Its result is plain text:
 
-- `PANEL=shown`: the panel is open. Tell the user in one or two lines: which
-  board it shows, and the most useful next step (step 5 says which). Then
-  stop: the buttons do the rest. Don't list the board in the chat as well.
-- `PANEL=not_shown`: the panel couldn't be opened from here, often because
-  the terminal is narrow. Continue with the chat guide, using the items the
-  result lists, and tell the user in one line that typing `/vibe-board` opens
-  the panel at any width.
-- `ERROR=<text>`: the board couldn't be read. Pass the text on, in one
-  sentence, and stop.
+- `APP=started` and `URL=<link>`: the app is running. Give the user the link
+  as it is, and say in one or two lines that it opens in any browser on this
+  computer, and beside the chat in the Claude desktop app's Browser pane. The
+  link carries a key, so it works only on this computer and for this session.
+  Then stop: the page does the rest. Don't list the board in the chat as well.
+- `APP=not_started (<reason>)`: the app can't run here, for example because
+  Node.js 22 or later isn't installed. Say why in one line, and continue with
+  the chat guide.
 
 If the tool isn't available, don't mention it: continue with the chat guide.
-At most, say once that a newer Claude Code on their own computer shows this as
-a panel beside the chat.
+At most, say once that Claude Code 2.1.287 or later on their own computer, with
+Node.js 22 or later, opens this as a web page.
 
 ## 4. The chat guide
 
@@ -102,7 +104,7 @@ place that decides the next step, so take the steps from it and don't work
 them out yourself.
 
 Show the board by column, the column to act on first at the top, as the
-panel does: In review, In progress, Ready, Backlog, Draft, then items with no
+app's order of urgency: In review, In progress, Ready, Backlog, Draft, then items with no
 status, then Done. For each item give its number
 (or "draft"), its title and its step labels. For a parent, give its progress,
 such as "2 of 5 sub-issues done", instead. For Done, give the count only.
@@ -131,9 +133,8 @@ and that board, as if they had asked for it:
 | New idea | `vibe-engineering:create-item` | The board |
 
 Name the board by its URL and the item by its title and `<repo>#<number>`,
-or as a draft item by its title. The side panel's buttons send these same
-words.
+or as a draft item by its title. The app's buttons send these same words.
 
-When you only need to suggest one step, such as after opening the panel,
+When you only need to suggest one step,
 prefer the item closest to Done: something In review waits for the user, and
 merging it finishes work already paid for.

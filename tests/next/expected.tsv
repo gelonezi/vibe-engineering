@@ -19,3 +19,4 @@ Changes requested, older than the last 50 reviews	review:Review,develop:Fix comm
 Approved in GitHub's list of verdicts	review:Review,approve:Merge
 A status in capital letters	review:Review,approve:Merge
 Author's review left with only text after its line comment was deleted	review:Review,develop:Fix comments,approve:Merge
+Feedback that could not be read	review:Review,develop:Fix comments,approve:Merge

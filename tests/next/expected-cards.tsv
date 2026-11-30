@@ -1,0 +1,22 @@
+An idea	I--	-	-	-	-
+Progress without a PR	---	-	-	-	-
+Progress with a PR	IHS	102	https://github.com/me/shop/pull/102	pass	open
+Clean review	IH-	103	https://github.com/me/shop/pull/103	fail	open
+Open thread	---	104	https://github.com/me/shop/pull/104	pending	comments
+Changes requested, then a commit	---	105	https://github.com/me/shop/pull/105	none	comments
+Changes requested, then approved	---	106	https://github.com/me/shop/pull/106	none	open
+Reviewer text after the commit	---	107	https://github.com/me/shop/pull/107	none	comments
+Author replies and bot comments only	---	108	https://github.com/me/shop/pull/108	none	open
+Found by its Closes line	---	90	https://github.com/me/other/pull/90	fail	comments
+No PR at all	---	-	-	-	-
+Reviewer text before the commit	---	111	https://github.com/me/shop/pull/111	none	open
+A PR on the board	---	-	-	-	-
+A parent	---	-	-	-	-
+Author's text-only review after the commit	---	113	https://github.com/me/shop/pull/113	none	comments
+Author's text-only review before the commit	---	114	https://github.com/me/shop/pull/114	none	open
+Author's review with threads, all resolved	---	115	https://github.com/me/shop/pull/115	none	open
+Changes requested, older than the last 50 reviews	---	116	https://github.com/me/shop/pull/116	none	comments
+Approved in GitHub's list of verdicts	---	117	https://github.com/me/shop/pull/117	none	open
+A status in capital letters	---	118	https://github.com/me/shop/pull/118	none	open
+Author's review left with only text after its line comment was deleted	---	119	https://github.com/me/shop/pull/119	none	comments
+Feedback that could not be read	IHS	120	https://github.com/me/shop/pull/120	pending	unknown

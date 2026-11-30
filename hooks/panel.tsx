@@ -81,7 +81,9 @@ export const parseRows = (stdout: string): Item[] =>
     .split('\n')
     .filter(line => line.trim() !== '')
     .map(line => {
-      const [id = '', status = '', type = '', number = '-', repo = '-', subs = '0/0', steps = '-', ...rest] =
+      // The five columns after the steps are for the web app's cards; the
+      // panel draws none of them. The title is last.
+      const [id = '', status = '', type = '', number = '-', repo = '-', subs = '0/0', steps = '-', , , , , , ...rest] =
         line.split('\t')
       const [done = '0', total = '0'] = subs.split('/')
       return {

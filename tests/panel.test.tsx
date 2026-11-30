@@ -12,10 +12,10 @@ const BOARD = {
   url: 'https://github.com/users/me/projects/3',
 }
 const ROWS = [
-  'PVTI_1\tDraft\tDRAFT_ISSUE\t-\t-\t0/0\tpromote-backlog:Design it\tStock per warehouse',
-  'PVTI_2\tBacklog\tISSUE\t14\tme/shop\t1/3\t-\tLow-stock alerts',
-  'PVTI_3\tIn review\tISSUE\t9\tme/shop\t0/0\treview:Review,develop:Fix comments,approve:Merge\tProduct page shows stock',
-  'PVTI_4\tDone\tISSUE\t2\tme/shop\t0/0\t-\tFirst item',
+  'PVTI_1\tDraft\tDRAFT_ISSUE\t-\t-\t0/0\tpromote-backlog:Design it\t---\t-\t-\t-\t-\tStock per warehouse',
+  'PVTI_2\tBacklog\tISSUE\t14\tme/shop\t1/3\t-\t---\t-\t-\t-\t-\tLow-stock alerts',
+  'PVTI_3\tIn review\tISSUE\t9\tme/shop\t0/0\treview:Review,develop:Fix comments,approve:Merge\t---\t-\t-\t-\t-\tProduct page shows stock',
+  'PVTI_4\tDone\tISSUE\t2\tme/shop\t0/0\t-\t---\t-\t-\t-\t-\tFirst item',
 ].join('\n')
 
 const PANE = {
@@ -211,8 +211,8 @@ test('fixing comments asks develop for the review comments', async ($, on) => {
 
 test('the buttons are the steps next.sh gives, no more', async ($, on) => {
   const rows = [
-    'PVTI_7\tIn progress\tISSUE\t11\tme/shop\t0/0\tpush:Update the pull request\tStock export',
-    'PVTI_8\tIn review\tISSUE\t12\tme/shop\t0/0\treview:Review,approve:Merge\tStock import',
+    'PVTI_7\tIn progress\tISSUE\t11\tme/shop\t0/0\tpush:Update the pull request\t---\t-\t-\t-\t-\tStock export',
+    'PVTI_8\tIn review\tISSUE\t12\tme/shop\t0/0\treview:Review,approve:Merge\t---\t-\t-\t-\t-\tStock import',
   ].join('\n')
   const { sent } = engine(on, { next: [0, rows, ''] })
   await $.session.start({ cwd: '/work', surface: 'desktop', isInteractive: true })
@@ -376,7 +376,7 @@ test('the pane is asked again when the board grows, and only then', async ($, on
   expect(opens).toHaveLength(before)
 
   const more = Array.from({ length: 6 }, (_, n) =>
-    `PVTI_${10 + n}\tReady\tISSUE\t${20 + n}\tme/shop\t0/0\tdevelop:Build it\tNew work ${n}`,
+    `PVTI_${10 + n}\tReady\tISSUE\t${20 + n}\tme/shop\t0/0\tdevelop:Build it\t---\t-\t-\t-\t-\tNew work ${n}`,
   )
   scripts.next = [0, [ROWS, ...more].join('\n'), '']
   await $.turn.start({ text: 'add six items', turnId: 't2' })

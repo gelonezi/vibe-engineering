@@ -26,7 +26,7 @@ trap 'rm -f "$GH_STUB_LOG" "$trace" "$long"/*.json; rmdir "$long"' EXIT
 # Prints "<title>\t<steps>" for each item of the board whose JSON files are in $1.
 board() {
   GH_STUB_DIR="$1" PATH="$here:$PATH" bash "$here/../../scripts/next.sh" board PVT_test \
-    | awk -F'\t' '{ print $8 "\t" $7 }'
+    | awk -F'\t' '{ print $13 "\t" $7 }'
 }
 got="$(board "$here")"
 calls="$(wc -l < "$GH_STUB_LOG" | tr -d ' ')"
@@ -34,6 +34,15 @@ fail=0
 if [ "$got" != "$(cat "$here/expected.tsv")" ]; then
   echo "FAIL: the steps differ from expected.tsv:"
   diff <(printf '%s\n' "$got") "$here/expected.tsv" || true
+  fail=1
+fi
+# The columns the app's cards read: sections, the pull request, its checks and
+# what its feedback says.
+cards="$(GH_STUB_LOG=/dev/null GH_STUB_DIR="$here" PATH="$here:$PATH" bash "$here/../../scripts/next.sh" board PVT_test \
+  | awk -F'\t' '{ print $13 "\t" $8 "\t" $9 "\t" $10 "\t" $11 "\t" $12 }')"
+if [ "$cards" != "$(cat "$here/expected-cards.tsv")" ]; then
+  echo "FAIL: the card columns differ from expected-cards.tsv:"
+  diff <(printf '%s\n' "$cards") "$here/expected-cards.tsv" || true
   fail=1
 fi
 if [ "$calls" != 3 ]; then

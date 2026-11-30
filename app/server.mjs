@@ -19,6 +19,7 @@ import { findBash, scriptRunner } from './lib/run.mjs'
 import { mainStep, parseBoard, waiting } from './lib/board.mjs'
 import { promptFor, whereToRun } from './lib/press.mjs'
 import { folderState } from './lib/git.mjs'
+import { attention, authChecks, bridgeCheck, companionChecks } from './lib/health.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pluginRoot = join(here, '..')
@@ -51,8 +52,10 @@ const state = {
   // Steps the app sent whose turn ended without moving their item: Claude
   // stopped to ask or to report, and the session has the rest.
   stopped: [],
+  health: { checks: [], checkedAt: null, running: false },
 }
 let lastRead = 0
+let lastHealth = 0
 let pressCount = 0
 
 // The page's live connections, for server-sent events.
@@ -69,6 +72,7 @@ const publicState = () => ({
   session: { repo: state.session.repo, branch: state.session.branch },
   waiting: [...waiting(state.items), ...state.stopped],
   presses: state.presses.slice(-5),
+  health: { ...state.health, attention: attention(state.health.checks) },
 })
 const broadcast = () => {
   const data = `event: state\ndata: ${JSON.stringify(publicState())}\n\n`
@@ -128,6 +132,49 @@ const noteStopped = () => {
   broadcast()
 }
 
+/** Runs the Health check. A check already running is joined, not repeated. */
+let checking
+const runHealth = () => {
+  if (checking) return checking
+  state.health.running = true
+  broadcast()
+  checking = (async () => {
+    try {
+      const [auth, companions] = await Promise.all([
+        script('check-auth.sh', []).catch(error => ({ stdout: `STATUS=unknown\nFIX=${error.message}` })),
+        script('companions.sh', []).catch(error => ({ stdout: `STATUS=unknown\nMESSAGE=${error.message}` })),
+      ])
+      state.health.checks = [...authChecks(auth.stdout), bridgeCheck(state.connected), ...companionChecks(companions.stdout)]
+      state.health.checkedAt = new Date().toISOString()
+    } finally {
+      lastHealth = Date.now()
+      state.health.running = false
+      checking = undefined
+      broadcast()
+    }
+  })()
+  return checking
+}
+
+/** Sends a prompt to the session, unless it is busy; the answer for the page. */
+const sendStep = (prompt, record) => {
+  if (state.busy) return { status: 200, body: { result: 'busy', prompt } }
+  const pressId = `p${++pressCount}`
+  state.presses.push({ pressId, ...record, outcome: 'sent', at: new Date().toISOString() })
+  if (state.presses.length > 20) state.presses.shift()
+  say({ type: 'step', pressId, prompt })
+  broadcast()
+  return { status: 200, body: { result: 'sent', pressId, prompt } }
+}
+
+/** A fix from the Health check: its own words, written by the server, never the page's. */
+const pressFix = fixId => {
+  const step = state.health.checks.find(check => check.id === fixId)?.fix?.step
+  if (!step) return { status: 409, body: { error: 'this fix is not offered now; check again' } }
+  if (!state.connected) return { status: 200, body: { result: 'copy', prompt: step.prompt, reason: 'Claude Code is not connected to this page.' } }
+  return sendStep(step.prompt, { itemId: null, skill: null, label: step.label })
+}
+
 /** What a press asks for: refused, busy, copy (with the words), or sent. */
 const press = async ({ itemId, skill }) => {
   if (typeof skill !== 'string' || !/^[a-z-]{2,40}$/.test(skill)) return { status: 400, body: { error: 'unknown step' } }
@@ -150,13 +197,7 @@ const press = async ({ itemId, skill }) => {
   state.session = { cwd: sessionCwd, ...(await folderState(sessionCwd)) }
   const where = whereToRun(step, item, state.session)
   if (!where.send) return { status: 200, body: { result: 'copy', prompt, reason: where.reason } }
-  if (state.busy) return { status: 200, body: { result: 'busy', prompt } }
-  const pressId = `p${++pressCount}`
-  state.presses.push({ pressId, itemId: item?.id ?? null, fromStatus: item?.status ?? null, skill, label: step.label, outcome: 'sent', at: new Date().toISOString() })
-  if (state.presses.length > 20) state.presses.shift()
-  say({ type: 'step', pressId, prompt })
-  broadcast()
-  return { status: 200, body: { result: 'sent', pressId, prompt } }
+  return sendStep(prompt, { itemId: item?.id ?? null, fromStatus: item?.status ?? null, skill, label: step.label })
 }
 
 /** A message from the bridge. */
@@ -285,8 +326,20 @@ const handle = async (request, response) => {
     void readBoard()
     return send(response, 200, { read: true })
   }
+  if (request.method === 'POST' && path === '/api/health') {
+    const { why } = await readJson(request).catch(() => ({}))
+    // Opening the screen checks again at most once a minute; "Check again" always does.
+    if (why === 'open' && Date.now() - lastHealth < 60_000) return send(response, 200, { checked: false })
+    void runHealth()
+    return send(response, 200, { checked: true })
+  }
   if (request.method === 'POST' && path === '/api/press') {
-    const answer = await press(await readJson(request))
+    const body = await readJson(request)
+    if (typeof body.fix === 'string') {
+      const answer = pressFix(body.fix)
+      return send(response, answer.status, answer.body)
+    }
+    const answer = await press(body)
     return send(response, answer.status, answer.body)
   }
   send(response, 404, { error: 'not found' })
@@ -324,6 +377,8 @@ origin = `http://127.0.0.1:${port}`
 hosts = [`127.0.0.1:${port}`, `localhost:${port}`]
 say({ type: 'ready', url: `${origin}/?key=${pageKey}`, port })
 note(`listening on ${origin}`)
+// The Health check runs when the app opens, and the top bar shows its count.
+void runHealth()
 
 // $.process.spawn gives no standard input, so the session's end is learnt from
 // its process: the engine kills this one too, but not when it was killed itself.

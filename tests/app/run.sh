@@ -17,7 +17,7 @@ fi
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
-if node --test --test-reporter=spec "$here/lib.test.mjs" "$here/guide.test.mjs" "$here/server.test.mjs" > "$out" 2>&1; then
+if node --test --test-reporter=spec "$here/lib.test.mjs" "$here/guide.test.mjs" "$here/health.test.mjs" "$here/server.test.mjs" > "$out" 2>&1; then
   pass="$(grep -c '✔' "$out" || true)"
   echo "PASS: $pass app checks"
 else

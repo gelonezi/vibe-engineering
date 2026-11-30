@@ -271,6 +271,7 @@ const draw = () => {
   else if (state.error) notice('The board could not be read', `${state.error.message} Press Refresh to try again.`)
   else notice(null)
   drawBoard()
+  drawHealth()
 }
 
 $('refresh').addEventListener('click', () => api('/api/refresh', { why: 'button' }).catch(error => toast(error.message)))
@@ -310,19 +311,70 @@ const drawGuide = () => {
 }
 drawGuide()
 
-/* Screens: #board, #guide, #guide/<step> */
+/* The Health check */
+const GROUPS = ['GitHub', 'Claude Code', 'Companion plugins']
+const GROUP_NOTES = { 'Companion plugins': 'Plugins that make some steps more thorough. The skills work without them and do that part themselves.' }
+const pressFix = async (fix, button) => {
+  if (button) button.setAttribute('aria-disabled', 'true')
+  try {
+    const answer = await api('/api/press', { fix })
+    if (answer.result === 'sent') toast(`Sent to Claude Code: ${answer.prompt}`)
+    else {
+      const copied = await copy(answer.prompt)
+      toast(`${answer.reason || 'Claude is still working.'} ${copied ? 'The words are copied.' : `The words: ${answer.prompt}`}`)
+    }
+  } catch (error) {
+    toast(error.message)
+  } finally {
+    if (button) button.removeAttribute('aria-disabled')
+  }
+}
+const healthRow = check => {
+  const mark = check.state === 'ok' ? el('span', { class: 'mark ok', role: 'img', 'aria-label': 'Fine' }, svg(TICK)) : el('span', { class: `mark ${check.state}`, role: 'img', 'aria-label': 'Wants your attention' })
+  const body = el('div', { class: 'row-body' }, el('strong', { text: check.title }), el('span', { text: check.text }))
+  const actions = []
+  if (check.fix?.copy) body.append(el('code', { text: check.fix.copy }))
+  if (check.fix?.step) actions.push(el('button', { type: 'button', class: 'step', text: check.fix.step.label, onclick: event => pressFix(check.id, event.currentTarget) }))
+  if (check.fix?.copy) actions.push(el('button', { type: 'button', class: check.fix.step ? 'ghost' : 'step', text: check.fix.step ? 'Copy' : 'Copy the command', onclick: async () => toast((await copy(check.fix.copy)) ? 'Copied.' : 'Select the command and copy it.') }))
+  if (check.fix?.link) actions.push(el('a', { class: 'ghost', href: check.fix.link, target: '_blank', rel: 'noreferrer noopener', text: 'Open the download page' }))
+  return el('div', { class: `health-row ${check.state}` }, mark, body, actions.length ? el('div', { class: 'row-actions' }, actions) : null)
+}
+const drawHealth = () => {
+  const health = state?.health
+  if (!health) return
+  const count = health.attention || 0
+  $('health-dot').hidden = count === 0
+  $('health-dot').className = 'dot dot-orange'
+  $('health-label').textContent = count ? `Health check, ${count} to fix` : 'Health check'
+  $('health-at').textContent = health.running ? 'Checking…' : health.checkedAt ? `Checked at ${new Date(health.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''
+  const fine = health.checks.length - count
+  $('health-summary').textContent = health.checks.length
+    ? `What vibe-engineering needs to work well on this computer. ${count === 0 ? 'Everything is fine.' : `${count} ${count === 1 ? 'thing wants' : 'things want'} your attention, and ${fine} ${fine === 1 ? 'is' : 'are'} fine.`}`
+    : 'What vibe-engineering needs to work well on this computer.'
+  $('health-groups').replaceChildren(
+    ...GROUPS.map(group => {
+      const checks = health.checks.filter(check => check.group === group)
+      if (checks.length === 0) return null
+      return el('section', { class: 'health-group', 'aria-label': group }, el('h2', { text: group }), GROUP_NOTES[group] ? el('p', { class: 'muted', text: GROUP_NOTES[group] }) : null, ...checks.map(healthRow))
+    }).filter(Boolean),
+  )
+}
+$('health-again').addEventListener('click', () => api('/api/health', { why: 'button' }).catch(error => toast(error.message)))
+
+/* Screens: #board, #guide, #guide/<step>, #health */
 const route = () => {
   const [screen, step] = location.hash.slice(1).split('/')
-  const guide = screen === 'guide'
-  $('guide-view').hidden = !guide
-  $('board-view').hidden = guide
-  $('nav-guide').toggleAttribute('aria-current', guide)
-  $('nav-board').toggleAttribute('aria-current', !guide)
-  if (guide) {
-    $('nav-guide').setAttribute('aria-current', 'page')
+  const shown = ['guide', 'health'].includes(screen) ? screen : 'board'
+  for (const name of ['board', 'guide', 'health']) {
+    $(`${name}-view`).hidden = name !== shown
+    if (name === shown) $(`nav-${name}`).setAttribute('aria-current', 'page')
+    else $(`nav-${name}`).removeAttribute('aria-current')
+  }
+  if (shown === 'guide') {
     guideStep(step)
     if (step) $('guide-step').scrollIntoView({ block: 'nearest' })
-  } else $('nav-board').setAttribute('aria-current', 'page')
+  }
+  if (shown === 'health') api('/api/health', { why: 'open' }).catch(() => {})
 }
 addEventListener('hashchange', route)
 route()

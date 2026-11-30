@@ -26,6 +26,7 @@
   <nav class="views" aria-label="Screens">
     <a href="#board" id="nav-board" class="nav-link">Board</a>
     <a href="#guide" id="nav-guide" class="nav-link">Guide</a>
+    <a href="#health" id="nav-health" class="nav-link"><span id="health-dot" class="dot" hidden></span><span id="health-label">Health check</span></a>
   </nav>
   <button type="button" class="ghost" id="theme" aria-pressed="false">Dark theme</button>
   <span id="connection" class="pill pill-off"><span class="dot"></span><span>Connecting…</span></span>
@@ -47,6 +48,20 @@
     <div class="guide-grid" id="guide-helpers"></div>
     <h2>The rules every skill keeps</h2>
     <div class="guide-grid" id="guide-rules"></div>
+  </section>
+
+  <section id="health-view" class="health" hidden aria-labelledby="health-title">
+    <div class="health-head">
+      <div class="guide-intro">
+        <h1 id="health-title">Health check</h1>
+        <p id="health-summary">What vibe-engineering needs to work well on this computer.</p>
+      </div>
+      <div class="health-actions">
+        <span id="health-at" class="muted small"></span>
+        <button type="button" class="ghost" id="health-again">Check again</button>
+      </div>
+    </div>
+    <div id="health-groups" class="health-groups"></div>
   </section>
 
   <div id="board-view">

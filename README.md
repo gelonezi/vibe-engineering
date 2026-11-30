@@ -7,7 +7,7 @@
 a workflow worth following.
 
 ![Status: beta](https://img.shields.io/badge/status-beta-f0883e)
-![Version 0.5.17](https://img.shields.io/badge/version-0.5.17-5b4be6)
+![Version 0.5.18](https://img.shields.io/badge/version-0.5.18-5b4be6)
 [![MIT license](https://img.shields.io/badge/license-MIT-5b4be6)](LICENSE)
 
 [Quick start](#quick-start) ·
@@ -147,6 +147,11 @@ whenever Claude finishes, and never changes anything on GitHub itself.
 The **Guide** screen tells each step's story: what it picks up, what it writes,
 what it asks you and where the item ends, with the words to say it in Claude
 Code. Then the rules every skill keeps.
+
+The **Health check** shows whether your GitHub login, the connection to Claude
+Code and the companion plugins are in order, with a fix for each thing that is
+off: a command to copy, or a step it sends to Claude Code for you to approve.
+The app installs nothing itself.
 
 Type `/vibe-board` to open the app again on the board it showed last.
 

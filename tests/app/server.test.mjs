@@ -206,3 +206,16 @@ test('a step whose turn ends without moving its item is waiting for you', async 
   assert.ok(!after.some(wait => wait.kind === 'stopped'))
   await bridge({ kind: 'busy', busy: false })
 })
+
+test('the Health check runs when the app opens, and a fix must be one it offers', async () => {
+  let state
+  for (let tries = 0; tries < 100; tries++) {
+    state = await (await call('/api/state')).json()
+    if (state.health.checkedAt && !state.health.running) break
+    await new Promise(resolve => setTimeout(resolve, 100))
+  }
+  assert.ok(state.health.checks.some(check => check.id === 'claude:bridge' && check.state === 'ok'))
+  assert.ok(state.health.checks.some(check => check.group === 'GitHub'))
+  assert.equal((await call('/api/press', { method: 'POST', body: { fix: 'companion:nothing' } })).status, 409)
+  assert.equal((await call('/api/health', { method: 'POST', body: { why: 'open' } })).status, 200)
+})

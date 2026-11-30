@@ -370,10 +370,15 @@ cmd_allow() {
   fi
   # Bash prints the path: on Windows, node and python get it in Windows form.
   echo "FILE=$file"
+  # Python on Windows ends each line with a carriage return: drop it.
+  local result code
   case "$TOOL" in
-    node) printf '%s' "$changes" | node -e "$NODE_EDIT" "$file" ;;
-    *) printf '%s' "$changes" | "$TOOL" -c "$PYTHON_EDIT" "$file" ;;
+    node) result="$(printf '%s' "$changes" | node -e "$NODE_EDIT" "$file")" ;;
+    *) result="$(printf '%s' "$changes" | "$TOOL" -c "$PYTHON_EDIT" "$file")" ;;
   esac
+  code=$?
+  [ -z "$result" ] || printf '%s\n' "${result//$'\r'/}"
+  return "$code"
 }
 
 case "${1:-}" in

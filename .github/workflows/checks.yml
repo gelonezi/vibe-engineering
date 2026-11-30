@@ -29,6 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The app's server needs Node 22 or later; the scripts need none.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
       - name: Show the tools
         run: |
           echo "Bash $BASH_VERSION"
@@ -75,3 +80,8 @@ jobs:
       - name: Test setup.sh
         if: ${{ !cancelled() }}
         run: bash tests/setup/run.sh
+
+      # The app's server and its modules, with Node's own test runner.
+      - name: Test the app
+        if: ${{ !cancelled() }}
+        run: bash tests/app/run.sh

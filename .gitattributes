@@ -11,3 +11,10 @@ tests/*/*.tsv text eol=lf
 
 # Git reads .gitignore line by line, and the tests copy it: keep LF there too.
 .gitignore text eol=lf
+
+# The app's text files keep LF, and its fonts are never touched.
+app/**/*.mjs text eol=lf
+app/**/*.js text eol=lf
+app/**/*.css text eol=lf
+app/**/*.html text eol=lf
+*.woff2 binary

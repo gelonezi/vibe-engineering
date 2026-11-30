@@ -7,7 +7,7 @@
 a workflow worth following.
 
 ![Status: beta](https://img.shields.io/badge/status-beta-f0883e)
-![Version 0.5.15](https://img.shields.io/badge/version-0.5.15-5b4be6)
+![Version 0.5.16](https://img.shields.io/badge/version-0.5.16-5b4be6)
 [![MIT license](https://img.shields.io/badge/license-MIT-5b4be6)](LICENSE)
 
 [Quick start](#quick-start) ·
@@ -102,7 +102,7 @@ beside the chat with a button for each item's next step.
 | --- | --- | --- |
 | `create-board` | Sets up your GitHub Projects board from a ready-made template: six columns, priorities, estimates and five views. | ✅ Available |
 | `create-item` | Talks your idea through with you, using your codebase as context, and saves it as a Draft item. | ✅ Available |
-| `ui` | Shows your board beside the chat, with a button for each item's next step. Without the side panel, it lists the next steps in the chat. | ✅ Available |
+| `ui` | Opens the app: your board as a web page on your own computer, with a button for each item's next step. Where the app can't run, it lists the next steps in the chat. | ✅ Available |
 | `help` | Opens an illustrated guide to the flow, the skills and the rules. | ✅ Available |
 | `update` | Updates the plugin and lists what changed. | ✅ Available |
 | `setup` | Checks this computer: the companion plugins, the GitHub CLI and its login, the permission rules for the plugin's read-only commands, and Node.js for the web app. It offers a fix for each thing that is off. | ✅ Available |
@@ -116,29 +116,39 @@ beside the chat with a button for each item's next step.
 Every skill is called as `vibe-engineering:<skill>`, but you rarely need the
 name: describe what you want and Claude picks the skill.
 
-### The side panel
+### The app
 
-`/vibe-engineering:ui` opens a pane beside the chat that lists your board by
-column. Each item has a button for its next step: *Design it*, *Write the spec*,
-*Build it*, *Open the pull request* (or *Update the pull request* once it's
-open), *Review*, *Fix comments* or *Merge*. *Fix comments* shows while a
+`/vibe-engineering:ui` opens the app: a web page that runs on your own
+computer, for your Claude Code session alone. Open its link in any browser, or
+beside the chat in the Claude desktop app's Browser pane. It has a light and a
+dark theme: it follows your computer, and a switch keeps your choice.
+
+The page draws the workflow as a map, with the number of items in each column
+and the skill on each arrow; select a skill to read what it does. Under the
+map, every item shows which of its idea, design and spec are written, its pull
+request and checks, and a button for its next step: *Design it*, *Write the
+spec*, *Build it*, *Open the pull request* (or *Update the pull request* once
+it's open), *Review*, *Fix comments* or *Merge*. *Fix comments* shows while a
 reviewer's latest verdict requests changes or a review thread is still open.
 Until the next commit, it also shows after a review with only text, whoever
 wrote it, and after a review with comments on lines or a plain comment from
 someone other than the pull request's author. A bot's text doesn't count. It
-shows too when the panel can't find the item's pull request. A
-button starts that skill on that item, exactly as if you had typed it, so every
-skill still asks before anything that can't be undone. The panel only reads the
-board, and reads it again whenever Claude finishes. The column to act on first,
-*In review*, is at the top.
+shows too when the app can't find the item's pull request. "Waiting for you"
+lists the items with review comments to fix, and a step you sent from the page
+that ended without moving its item: Claude may be waiting for your answer.
 
-Type `/vibe-board` to open the panel again on the board it showed last. It
-works at any terminal width, also where asking in the chat can't place the
-panel because the window is narrow.
+A button starts that skill on that item in your session, exactly as if you had
+typed it, so every skill still asks before anything that can't be undone. Where
+the step can't run in that session (the item is in another repository, or
+`push` and *Fix comments* need the item's branch), the button copies the words
+and says where to paste them. The app only reads the board, reads it again
+whenever Claude finishes, and never changes anything on GitHub itself.
 
-It needs Claude Code 2.1.287 or later on your own computer, and nothing else to
-install. In a cloud session or an older Claude Code, `ui` shows the same board
-and steps in the chat.
+Type `/vibe-board` to open the app again on the board it showed last.
+
+It needs Claude Code 2.1.287 or later and Node.js 22 or later on your own
+computer, and nothing else to install. In a cloud session, an older Claude Code
+or without Node.js, `ui` shows the same board and steps in the chat.
 
 ### Companion plugins
 
@@ -174,7 +184,7 @@ software engineers.
 | **Assess** | A report of what your repository is missing to work well with agents. | 🗺️ Planned |
 | **Set up** | A project configured for agents: `CLAUDE.md`, rules, hooks, its own skills, a recorded architecture and quality checks. | 🗺️ Planned |
 | **Start** | Repository templates that are set up correctly from day zero: a general one, .NET with Angular, TypeScript and Python. | 🗺️ Planned |
-| **Guide** | A guided path for people with no software engineering background. | 🚧 Started: the side panel |
+| **Guide** | A guided path for people with no software engineering background. | 🚧 Started: the app |
 | **Team** | Iteration planning, status reports and retrospectives for a team of people and agents. | 🗺️ Planned |
 | **Trust** | Tests and evals that keep the plugin itself reliable. | 🚧 Started: script tests on every pull request |
 
@@ -188,8 +198,8 @@ The full plan, with the order and the decisions behind it, is in
   claude.ai can't reach GitHub Projects, so there `create-board` guides you
   through copying the board by hand, and `create-item` shapes the idea with you
   and guides you through adding it to the board yourself.
-- Claude Code 2.1.287 or later for the side panel. Everything else works
-  without it.
+- Claude Code 2.1.287 or later and Node.js 22 or later for the app. Everything
+  else works without them.
 - The [GitHub CLI](https://cli.github.com/), logged in with the `project` scope:
 
   ```bash
@@ -253,8 +263,12 @@ docs/
   images/              README banner and flow diagram
     src/               their sources, the icon's source, and render.py
 hooks/
-  hooks.json           lists the side panel's module
-  panel.tsx            the side panel: the board beside the chat
+  hooks.json           lists the bridge's module
+  bridge.tsx           the bridge: starts the app and sends its steps to the chat
+app/
+  server.mjs           the app's server: Node 22, built-in modules only
+  lib/                 the server's modules: the board, a press, git, running scripts
+  public/              the page: HTML, CSS and JavaScript, no build
 scripts/               helper scripts shared by the skills, for GitHub, for .vibe/ and for finding a project's guide
 skills/
   <skill-name>/
@@ -264,7 +278,8 @@ skills/
     assets/            files the skill shows the user, such as the help page
 tests/
   syntax.sh            every script parses: bash tests/syntax.sh
-  panel.test.tsx       the side panel's tests: claude plugin test .
+  bridge.test.tsx      the bridge's tests: claude plugin test .
+  app/                 the app's tests: bash tests/app/run.sh
   next/                next.sh against a stand-in gh: bash tests/next/run.sh
   repo/                repo.sh's review thread commands and pr-edit: bash tests/repo/run.sh
   vibe-dir/            vibe-dir.sh in real git repositories: bash tests/vibe-dir/run.sh
@@ -293,16 +308,17 @@ on a `CLAUDE.md` there. Claude Code reads it from `.claude/` just the same.
    so change both together.
 4. Run the script checks before pushing: `bash tests/syntax.sh`,
    `bash tests/next/run.sh`, `bash tests/repo/run.sh`,
-   `bash tests/vibe-dir/run.sh`, `bash tests/guide/run.sh` and
-   `bash tests/setup/run.sh`. None needs Claude Code or a GitHub login.
+   `bash tests/vibe-dir/run.sh`, `bash tests/guide/run.sh`,
+   `bash tests/setup/run.sh` and `bash tests/app/run.sh` (which needs Node.js
+   22 or later). None needs Claude Code or a GitHub login.
    The tests of `next.sh` and `repo.sh` need `jq`, and on Windows jq 1.7 or
    newer. The tests of `vibe-dir.sh` and `guide.sh` need only git, and the
    test of `setup.sh` needs git and tries node and python. GitHub runs
-   the same six on Linux, macOS and Windows for every pull request and every push to
+   the same seven on Linux, macOS and Windows for every pull request and every push to
    `main` (`.github/workflows/checks.yml`), and its checks must pass before
    the merge.
 5. Run `claude plugin validate . --strict` before pushing, and
-   `claude plugin test .` when the side panel changed. These two run only by
+   `claude plugin test .` when the bridge changed. These two run only by
    hand: GitHub does not run them.
 6. The companion plugins are listed in two places that must agree: the default
    list in `scripts/companions.sh` and the table above. They are optional on

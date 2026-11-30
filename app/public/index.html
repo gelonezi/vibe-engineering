@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Vibe Engineering</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#board" aria-label="Vibe Engineering, the board">
+    <img src="/icon.svg" alt="" width="32" height="32">
+    <span>Vibe Engineering</span>
+  </a>
+  <div class="where">
+    <h1 id="board-title">Your board</h1>
+    <a id="board-link" class="quiet-link" hidden target="_blank" rel="noreferrer noopener">on GitHub</a>
+    <button type="button" class="ghost" id="change-board">Change board</button>
+  </div>
+  <span class="grow"></span>
+  <span id="read-at" class="muted small" aria-live="polite"></span>
+  <button type="button" class="ghost" id="refresh">Refresh</button>
+  <button type="button" class="ghost" id="theme" aria-pressed="false">Dark theme</button>
+  <span id="connection" class="pill pill-off"><span class="dot"></span><span>Connecting…</span></span>
+</header>
+
+<main id="main">
+  <section id="notice" class="notice" hidden role="status"></section>
+
+  <div class="map-scroll">
+    <section class="map" aria-label="The workflow">
+      <div class="map-head">
+        <p>A skill carries an item along each arrow. Select a skill to see what it does.</p>
+        <button type="button" class="map-toggle" id="map-toggle" aria-expanded="true">Hide the map</button>
+      </div>
+      <div id="map-body">
+        <div class="map-row" id="map-skills"></div>
+        <div class="map-row" id="map-stations"></div>
+        <div class="map-row map-foot">
+          <div class="start">
+            <svg aria-hidden="true" viewBox="0 0 14 22" width="14" height="22"><path d="M7 21V3M2 8l5-5 5 5"/></svg>
+            <button type="button" class="skill-pill" data-skill="create-item">create-item</button>
+            <em>your idea starts here</em>
+          </div>
+          <div></div><div></div>
+          <div class="loop">
+            <div class="loop-line" aria-hidden="true"></div>
+            <button type="button" class="skill-pill loop-pill" data-skill="review">review</button>
+            <em>comments go back to develop</em>
+          </div>
+          <div></div>
+        </div>
+        <div id="skill-note" class="skill-note" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="waiting" class="waiting" aria-label="Waiting for you" hidden>
+    <span class="waiting-title"><span class="dot dot-orange"></span>Waiting for you</span>
+    <span id="waiting-list" class="waiting-list"></span>
+  </section>
+
+  <div class="board-scroll">
+    <div class="board" id="board" aria-live="polite"></div>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

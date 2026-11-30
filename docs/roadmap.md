@@ -93,9 +93,14 @@ A template is the project standard applied before the first commit.
 
 ### 5. Guide: no engineering background needed
 
-- [x] `ui`: the board beside the chat, in a side panel Claude Code draws, with
-  a button for each item's next step. Where the panel can't be drawn, the same
-  steps in the chat. `start-here` can open it once the first item exists.
+- [x] `ui`: the board as a web app on the engineer's own computer, beside
+  Claude Code, with a button for each item's next step that starts the skill
+  in the same session. Where the app can't run, the same steps in the chat.
+  `start-here` can open it once the first item exists.
+- [ ] The app's Guide screen: every step, what it picks up, writes and asks.
+- [ ] The app's Health check: GitHub access and the companion plugins, with a
+  fix for each thing that is off.
+- [ ] The app's Item page, and the review checklist ticked in the app.
 - [ ] `start-here`: one skill that walks a person from "I have an idea for an
   app" to a repository, a board and a first item. It drives the other skills
   step by step, explains each concept the first time it appears and picks safe
@@ -122,8 +127,8 @@ A template is the project standard applied before the first commit.
   `guide.sh`, and of `repo.sh`'s `pr-edit` and review thread commands.
 - [ ] Tests for the shared scripts that have none: `projects.sh`,
   `check-auth.sh`, `companions.sh`, `update.sh` and the rest of `repo.sh`.
-  The side panel has its first tests, run by hand with
-  `claude plugin test .`.
+  The bridge has its tests, run by hand with `claude plugin test .`, and the
+  app's server has its own, run on GitHub with the script tests.
 - [x] `setup`: checks the companion plugins, the GitHub CLI and its login,
   the permission rules for the plugin's read-only commands, and the tools the
   web app needs, and gives a fix for each. The person adds the rules with one
@@ -155,14 +160,25 @@ A template is the project standard applied before the first commit.
 
 ## Decisions
 
-Made on 23 November 2026.
+Made on 29 November 2026.
 
-- **The UI is a side panel inside Claude Code, not a web app.** It needs no
-  Node and no browser, and a button starts the right skill in the same chat. A
-  web page couldn't hand a click back to the chat dependably. Where the panel
-  can't be drawn, `ui` guides in the chat.
-- **The panel remembers the board** shown last in a folder, the one exception
+- **The UI is a web app beside Claude Code, not a side panel.** The side panel
+  of 23 November was hard to use: a terminal pane draws rows of text and
+  buttons and nothing else. The app is a page that Node serves on each
+  engineer's own computer, for one Claude Code session; the plugin's hooks
+  module starts it and submits each step pressed there as the engineer's own
+  prompt. A test proved that this hands a click back to the chat dependably,
+  in the terminal and in the desktop app (`docs/spikes/web-bridge.md`). The
+  conversation stays in Claude Code, and the skills stay the way the work is
+  done. Node is the app's need alone. Where the app can't run, `ui` guides in
+  the chat.
+- **The app remembers the board** shown last in a folder, the one exception
   to "the user always names the board". Every prompt it sends still names it.
+
+Made on 23 November 2026, and replaced on 29 November 2026.
+
+- The UI was a side panel inside Claude Code, because a web page couldn't
+  hand a click back to the chat dependably then.
 
 Made on 14 November 2026.
 

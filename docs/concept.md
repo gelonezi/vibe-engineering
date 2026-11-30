@@ -17,8 +17,8 @@ idea to merged code. Everything a later skill needs is saved in the item itself.
 | `approve`         | In review item                   | Done        | The merge                                     |
 
 The next step for each column is decided in one place, `scripts/next.sh`.
-`ui` shows it beside the chat or in the chat, and starts the skill the user
-picks (see [The side panel](#the-side-panel-guides-only)).
+`ui` shows it in the app or in the chat, and starts the skill the user picks
+(see [The app guides, only](#the-app-guides-only)).
 
 ### Fixing review comments
 
@@ -187,16 +187,18 @@ or project name. A skill asks if it wasn't told, and never chooses one itself,
 whether from the current repository, an earlier run or the only board it can
 find. There is no config file.
 
-The side panel is the one exception. It remembers the board the user named
+The app is the one exception. It remembers the board the user named
 last in that folder, shows its name at the top with a **Change board** button,
 and still names the board in every prompt it sends, so the skill that runs is
 always told which board to use.
 
-### The side panel guides, only
+### The app guides, only
 
-Some people find it hard to run a process through skill names alone. `ui` shows
-the board beside the chat, in a pane that Claude Code draws for the plugin, with
-a button for each item's next step:
+Some people find it hard to run a process through skill names alone. `ui` opens
+the app: a web page that Node serves on the user's own computer, beside Claude
+Code, for that session alone. It draws the workflow as a map with the skill on
+each arrow, shows which of each item's three sections are written and the state
+of its pull request, and has a button for each item's next step:
 
 | Column | Button | Skill |
 | --- | --- | --- |
@@ -208,20 +210,20 @@ a button for each item's next step:
 | In review | Review, Fix comments, Merge | `review`, `develop`, `approve` |
 | A parent with sub-issues | None: it shows its progress | |
 
-The panel finds an item's pull request as the other skills do, by its branch
+The app finds an item's pull request as the other skills do, by its branch
 `feature/<issueNumber>-<slug>`, and else by the `Closes` line `push` writes.
 Fix comments follows the state the pull request shows on GitHub:
 
 - **A reviewer's latest verdict requests changes.** The button stays until
   that reviewer reviews again, whatever is committed, as GitHub's own merge
-  box does. The panel reads GitHub's own list of each reviewer's latest
+  box does. The app reads GitHub's own list of each reviewer's latest
   verdict, which is exact however many reviews came later. That list holds
-  only the reviewers who can push to the repository, so the panel also reads
+  only the reviewers who can push to the repository, so the app also reads
   the last 50 reviews for everyone else.
 - **A review thread is unresolved.** After fixing review comments, `develop`
   writes down the threads it fixed. Once `push` has sent the fix, it lists
   them and, if the user agrees, marks them resolved. A thread `develop` only
-  answered stays open for the reviewer. The panel and `push` read the same
+  answered stays open for the reviewer. The app and `push` read the same
   threads, the newest 100 of the pull request.
 - **A review with only text was written after the latest commit.** This is a
   review with no comments on lines, so it has no thread to resolve, and the
@@ -240,37 +242,50 @@ threads carry the feedback.
 One case is accepted as it is. When the author deletes every comment on a
 line from their own review, GitHub reports that review as one with only text,
 and no field tells the two apart. Its text then counts until the next commit,
-although nothing may be left to fix. The panel offers the button when it
+although nothing may be left to fix. The app offers the button when it
 can't tell.
 
-If the panel can't find the pull request, it offers Fix comments anyway,
-because it can't tell. The panel reads all of this in at most three calls to
+If the app can't find the pull request, it offers Fix comments anyway,
+because it can't tell. The app reads all of this in at most three calls to
 GitHub, however many items are in review, and it starts no process for each
 item, so a refresh costs the same on a long board.
 
 A button sends an ordinary prompt, as the user's own words, that names the
 skill, the item and the board. The skill then runs as if the user had typed it,
 with its own checks and questions, and `approve` still asks before it merges.
-The panel never moves an item itself, and items can't be dragged between
-columns, because only a skill may move an item, after writing its section.
-Buttons wait while Claude is working, including while a skill's background
-agents finish, and the panel reads the board again when Claude is done.
+A step is sent only where it can run correctly: an item of another repository,
+or `push` and Fix comments outside the item's branch, get the words to copy and
+a line that says where to paste them. The app never moves an item itself, and
+items can't be dragged between columns, because only a skill may move an item,
+after writing its section. While Claude is working, including while a skill's
+background agents finish, a press copies the words instead of sending them, and
+the app reads the board again when Claude is done.
 
-The columns are listed with the one to act on first at the top: In review, In
-progress, Ready, Backlog, Draft, then Done as a count. A pane can be short, so
-what needs the user most is what they see first, and the panel says when more
-is below. The panel opens when the user asks for it, through `ui` or the
-`/vibe-board` command, which opens it at any terminal width. Its own tool only
-reads the board, so it runs without a permission prompt; a rule that denies it
-still stands.
+"Waiting for you" lists only what the app can see: items in review with
+comments to fix, and a step the app sent whose turn ended without moving its
+item, which means Claude stopped to ask or to report. That note goes when a new
+turn starts. The app can't read a question in the chat, so it never claims one.
 
-The panel is a Claude Code mod, which needs Claude Code 2.1.287 or later on the
-user's computer. It needs no Node, no server and no browser. Where it can't be
-drawn (an older Claude Code, a cloud session, an organization that turned mods
-off), `ui` shows the same board and steps in the chat and offers them as a
-pick list. A web page was considered and dropped: a browser has no dependable
-way to hand a click back to the chat, and it would add Node and a server to a
-plugin that otherwise needs only `gh`.
+The plugin's hooks module, the bridge, starts the app's server when `ui` or the
+`/vibe-board` command asks for it, and the server ends with the session. A
+press reaches the server, which writes the words from a fixed template and
+prints them; the bridge submits them as the user's prompt. The server listens
+on the computer's own address only, the page's link carries a key, and the
+server refuses a request from any other page. The app's tool only starts the
+app, so it runs without a permission prompt; a rule that denies it still
+stands.
+
+The app needs Claude Code 2.1.287 or later and Node.js 22 or later on the
+user's computer, and nothing to install: no package manager and no build. The
+skills and the scripts still need only `gh`. Where it can't run (an older
+Claude Code, a cloud session, an organization that turned mods off, no Node),
+`ui` shows the same board and steps in the chat and offers them as a pick list.
+
+A side panel inside Claude Code came first, from 23 November 2026, and was
+replaced by the app on 29 November 2026: a terminal pane draws rows of text and
+buttons and nothing else, and people found it hard to use. A test proved that a
+web page can hand a click back to the chat through the bridge
+(`docs/spikes/web-bridge.md`), which was the reason a web page had been dropped.
 
 ## GitHub limits to design around
 

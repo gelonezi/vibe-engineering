@@ -14,8 +14,9 @@ one.
 A Claude Code **plugin** (and its own marketplace), not an application. There is
 no build and no package manager. The product is Markdown instructions
 (`skills/*/SKILL.md`) plus Bash helper scripts that call GitHub Projects (v2)
-through the GitHub CLI, and one TypeScript hooks module, the side panel
-(`hooks/panel.tsx`), which Claude Code loads as it is.
+through the GitHub CLI, one TypeScript hooks module, the bridge
+(`hooks/bridge.tsx`), which Claude Code loads as it is, and the app
+(`app/`): a web page and its server, in plain Node with no packages.
 
 ## Commands
 
@@ -23,7 +24,8 @@ through the GitHub CLI, and one TypeScript hooks module, the side panel
 claude plugin validate . --strict      # run before every push (release checklist)
 bash tests/syntax.sh                   # syntax check of every script: bash -n on each one (bash -n with several files checks only the first)
 bash scripts/projects.sh help          # prints the command reference from the header comment
-claude plugin test .                   # runs the side panel's tests (tests/*.test.tsx); no GitHub needed
+claude plugin test .                   # runs the bridge's tests (tests/*.test.tsx); no GitHub needed
+bash tests/app/run.sh                  # runs the app's tests with node --test against a stand-in gh and fixtures (needs Node 22+, git and jq)
 bash tests/next/run.sh                 # runs next.sh board against a stand-in gh and fixtures (needs jq; counts process starts on Linux, where strace can trace, and NEED_STRACE=1 makes that a must)
 bash tests/repo/run.sh                 # runs repo.sh's review thread commands and pr-edit against a stand-in gh and fixtures (needs jq)
 bash tests/vibe-dir/run.sh             # runs vibe-dir.sh in real git repositories it makes in a temporary folder (needs git; no jq, no GitHub)
@@ -133,29 +135,42 @@ board, never on the template.
   `tests/guide/run.sh` checks both sides. The `.vibe` folder is not in
   `.gitignore`: it is kept out through git's exclude file, in every
   repository the plugin is used in.
-- **The side panel is a mod.** `hooks/hooks.json` lists `hooks/panel.tsx` under
-  `modules`: a pane beside the chat with a button per item's next step. A button
-  only sends a prompt (`$.prompt.submit`, as the user) that names the skill, the
-  item and the board; the panel itself changes nothing on the board. It reads
-  the board through `scripts/next.sh` with `$.process.run`, and
-  `skills/ui/SKILL.md` opens it through the tool it registers,
-  `mcp__vibe-engineering__show_board`. The panel opens only from something the
-  person did (their prompt, the `/vibe-board` command it registers, a press):
-  Claude Code places an open from a tool call only on wide terminals. Its
-  `tool.check` hook turns an `ask` for its own read-only tool into `allow`,
-  and leaves a `deny` alone. Mods need Claude Code 2.1.287 or later,
-  so keep it working without them: `ui` falls back to a chat guide when the
-  tool is missing. Keep the empty `"hooks": {}` in `hooks.json`: older
-  versions read that file as settings-style hooks and fail it without the key.
-  The panel keeps its state in module variables and `$.store`, so it needs no
-  `$.state` contract (`types` in `plugin.json`). The API reference is the `plugin-authoring`
-  skill's `types/claude-code.d.ts`; it moves between releases, so check it
-  rather than memory. Cloud sessions draw no panes and can't reach boards, so
-  try the panel on your own computer with `claude --plugin-dir .`.
+- **The app sits beside Claude Code.** `hooks/hooks.json` lists
+  `hooks/bridge.tsx` under `modules`. When the ui skill calls the tool it
+  registers (`mcp__vibe-engineering__show_board`) or the person types
+  `/vibe-board`, the bridge starts `node app/server.mjs` with
+  `$.process.spawn` and keeps it for the session's life. The server listens on
+  `127.0.0.1` only, serves `app/public/`, reads the board through
+  `scripts/next.sh` and prints one JSON line per step pressed; the bridge
+  submits that line as the person's own prompt (`$.prompt.submit` with
+  `asUser: true`) and tells the server when Claude is working. A button only
+  names a step and an item: the server writes the words from a fixed
+  template, checks the step against what `next.sh` offers, and copies the
+  words instead of sending them where the step can't run (another
+  repository, or the wrong branch for `push` and Fix comments). The app
+  changes nothing on the board and writes nothing to disk. Keep its safety
+  rules: a page key in the link and a separate bridge key, the `Host` and
+  `Origin` checked, a strict content policy, text from GitHub set with
+  `textContent` only, and every script run by argument vector, never through
+  a shell. The server needs Node 22 or later and built-in modules only: no
+  package manager, no build, no framework, so the plugin still installs by
+  copying the repository. Node is the app's need alone; the skills and the
+  scripts still need only `gh`. The findings of the test that proved the
+  bridge are in `docs/spikes/web-bridge.md`. Mods need Claude Code 2.1.287 or
+  later, so keep it working without them: `ui` falls back to a chat guide
+  when the tool is missing or answers `APP=not_started`. Keep the empty
+  `"hooks": {}` in `hooks.json`: older versions read that file as
+  settings-style hooks and fail it without the key. The bridge keeps its
+  state in module variables and `$.store` (the board for each folder, and the
+  server's keys for each session so a reload keeps the page's link), so it
+  needs no `$.state` contract (`types` in `plugin.json`). The API reference is
+  the `plugin-authoring` skill's `types/claude-code.d.ts`; it moves between
+  releases, so check it rather than memory. Cloud sessions can't reach boards,
+  so try the app on your own computer with `claude --plugin-dir .`.
 - **`scripts/next.sh` decides the next step.** It is the one place that maps a
-  column to the skill that moves an item out of it. The panel and the chat
+  column to the skill that moves an item out of it. The app and the chat
   guide both read it. When the flow changes, change it with `docs/concept.md`.
-  The panel runs it on every refresh, so keep `board` to its three GitHub
+  The app runs it on every refresh, so keep `board` to its three GitHub
   calls and start no process per item (no `$(...)` inside its loops: helpers
   set a variable instead), and update `tests/next/` when a step's rule
   changes. The rule for Fix comments is written in three places that must
@@ -183,12 +198,13 @@ board, never on the template.
   against the branch and asks before it changes them with `repo.sh pr-edit`.
   `approve` builds the squash commit's subject from that title. `pr-edit`
   refuses a description that drops a `Closes <repo>#<number>` line the pull
-  request has: that line links it to its issue, and the panel finds a pull
+  request has: that line links it to its issue, and `next.sh` finds a pull
   request by it when the branch name does not match.
 - **GitHub runs the script checks.** `.github/workflows/checks.yml` runs
   `tests/syntax.sh`, `tests/next/run.sh`, `tests/repo/run.sh`,
-  `tests/vibe-dir/run.sh`, `tests/guide/run.sh` and `tests/setup/run.sh` on Linux,
-  macOS and Windows (in Git Bash), for every pull request and every push to
+  `tests/vibe-dir/run.sh`, `tests/guide/run.sh`, `tests/setup/run.sh` and
+  `tests/app/run.sh` on Linux, macOS and Windows (in Git Bash, with Node 22
+  set up), for every pull request and every push to
   `main`. They need no Claude Code and no GitHub login, so the workflow has
   no secrets and can only read the repository. It does not run
   `claude plugin validate` or `claude plugin test`: those still run by hand.
@@ -248,10 +264,10 @@ board, never on the template.
    `marketplace.json`; the marketplace entry wins, so change both together.
 4. Run the script checks: `bash tests/syntax.sh`, `bash tests/next/run.sh`,
    `bash tests/repo/run.sh`, `bash tests/vibe-dir/run.sh`,
-   `bash tests/guide/run.sh` and `bash tests/setup/run.sh`. GitHub runs the
-   same six on Linux, macOS and
+   `bash tests/guide/run.sh`, `bash tests/setup/run.sh` and
+   `bash tests/app/run.sh`. GitHub runs the same seven on Linux, macOS and
    Windows for the pull request, and its checks must pass before the merge.
-5. Run `claude plugin validate . --strict` and, when the panel changed,
+5. Run `claude plugin validate . --strict` and, when the bridge changed,
    `claude plugin test .`. These two run only by hand: GitHub does not run
    them. The strict check must end in "Validation passed" with no warning.
    If it warns, find the cause: never note a warning as known and go on.

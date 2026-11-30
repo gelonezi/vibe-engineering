@@ -8,7 +8,7 @@ description: Update the installed vibe-engineering plugin to the latest publishe
 Updates this plugin from its marketplace, compares the installed copy with
 what's published on GitHub, then checks the companion plugins.
 
-Run `bash <skill-dir>/../../scripts/update.sh` and read its `KEY=value` lines.
+Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/update.sh` and read its `KEY=value` lines.
 Don't run `claude plugin` commands yourself: the script runs them in the right
 order and reports the result.
 
@@ -21,7 +21,9 @@ order and reports the result.
 - **Any other `UPDATE_OUTCOME`:** say it went from `OLD_VERSION` to
   `NEW_VERSION`, list the `CHANGE` lines, and tell the user to restart Claude
   Code (`RESTART=required`). This session keeps the old copy, so don't try the
-  new skills here.
+  new skills here. Add that the permission rules from `vibe-engineering:setup`
+  name the old version's folder: after the restart, ask *"set up
+  vibe-engineering"* to renew them.
 - **`BEHIND=true`:** the published plugin has commits that the installed version
   number doesn't cover, so the update didn't fetch them. List the `CHANGE`
   lines, show the `FIX` line, and run it only if the user agrees: it uninstalls
@@ -38,10 +40,14 @@ This plugin works best with four others. Some skills hand part of their work to
 there for the project's own skills. They are optional, and they aren't installed
 with this plugin, so check them here.
 
-Run `bash <skill-dir>/../../scripts/companions.sh` and read its `KEY=value` lines.
+Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/companions.sh` and read its `KEY=value` lines.
 
 - **`STATUS=ok`:** say nothing.
 - **`STATUS=missing`:** name each `COMPANION` that is `missing` or `disabled`, and
   show its `FIX` line as a command the user can run. Say that the skills still
   work without it, and do that part themselves. Run a `FIX` only if the user agrees.
 - **`STATUS=unknown`:** pass on the `MESSAGE` line in one sentence.
+
+`vibe-engineering:setup` runs this same check, together with GitHub, the
+permission rules and the tools the web app needs. Point to it when the user
+asks whether the whole setup is complete.

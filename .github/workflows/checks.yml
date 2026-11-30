@@ -47,7 +47,7 @@ jobs:
           fi
           echo "NEED_STRACE=1" >> "$GITHUB_ENV"
 
-      # The four tests below run even when an earlier check failed, so one
+      # The tests below run even when an earlier check failed, so one
       # run shows every failure on a system.
       - name: Check that every script parses
         run: bash tests/syntax.sh
@@ -69,3 +69,9 @@ jobs:
       - name: Test guide.sh
         if: ${{ !cancelled() }}
         run: bash tests/guide/run.sh
+
+      # It needs git, and tests "allow" with node and python, which every
+      # runner has.
+      - name: Test setup.sh
+        if: ${{ !cancelled() }}
+        run: bash tests/setup/run.sh

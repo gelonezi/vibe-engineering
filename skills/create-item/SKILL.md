@@ -12,7 +12,7 @@ issue**, which only people who can see the board can read. Never turn it into
 a repository issue, and never change the board's visibility.
 
 Every GitHub call goes through two scripts in the plugin's `scripts/` folder.
-Run them with `bash <skill-dir>/../../scripts/<name>.sh`; the steps below
+Run them with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/<name>.sh`; the steps below
 shorten that to `bash scripts/<name>.sh`. Never guess IDs, logins or numbers:
 get each one from a script's output.
 

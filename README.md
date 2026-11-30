@@ -7,7 +7,7 @@
 a workflow worth following.
 
 ![Status: beta](https://img.shields.io/badge/status-beta-f0883e)
-![Version 0.5.13](https://img.shields.io/badge/version-0.5.13-5b4be6)
+![Version 0.5.14](https://img.shields.io/badge/version-0.5.14-5b4be6)
 [![MIT license](https://img.shields.io/badge/license-MIT-5b4be6)](LICENSE)
 
 [Quick start](#quick-start) ·
@@ -105,6 +105,7 @@ beside the chat with a button for each item's next step.
 | `ui` | Shows your board beside the chat, with a button for each item's next step. Without the side panel, it lists the next steps in the chat. | ✅ Available |
 | `help` | Opens an illustrated guide to the flow, the skills and the rules. | ✅ Available |
 | `update` | Updates the plugin and lists what changed. | ✅ Available |
+| `setup` | Checks this computer: the companion plugins, the GitHub CLI and its login, the permission rules for the plugin's read-only commands, and Node.js for the web app. It offers a fix for each thing that is off. | ✅ Available |
 | `promote-backlog` | Writes the high-level design and moves the item to Backlog. | ✅ Available |
 | `promote-ready` | Writes the spec, sizes and splits the work, and moves it to Ready. | ✅ Available |
 | `develop` | Builds the item on a branch, following your repository's own rules. | ✅ Available |
@@ -158,7 +159,7 @@ and tell a companion where it is.
 
 The board stays the memory: designs and specs go in the item, not in extra
 files. The companions are optional: if one is missing, the skill does that part
-itself. Ask *"update vibe-engineering"* to see which are missing, with the
+itself. Ask *"set up vibe-engineering"* to see which are missing, with the
 command that installs each one.
 
 ## Where this is going
@@ -292,11 +293,12 @@ on a `CLAUDE.md` there. Claude Code reads it from `.claude/` just the same.
    so change both together.
 4. Run the script checks before pushing: `bash tests/syntax.sh`,
    `bash tests/next/run.sh`, `bash tests/repo/run.sh`,
-   `bash tests/vibe-dir/run.sh` and `bash tests/guide/run.sh`. None needs
-   Claude Code or a GitHub login.
+   `bash tests/vibe-dir/run.sh`, `bash tests/guide/run.sh` and
+   `bash tests/setup/run.sh`. None needs Claude Code or a GitHub login.
    The tests of `next.sh` and `repo.sh` need `jq`, and on Windows jq 1.7 or
-   newer. The tests of `vibe-dir.sh` and `guide.sh` need only git. GitHub runs
-   the same five on Linux, macOS and Windows for every pull request and every push to
+   newer. The tests of `vibe-dir.sh` and `guide.sh` need only git, and the
+   test of `setup.sh` needs git and tries node and python. GitHub runs
+   the same six on Linux, macOS and Windows for every pull request and every push to
    `main` (`.github/workflows/checks.yml`), and its checks must pass before
    the merge.
 5. Run `claude plugin validate . --strict` before pushing, and

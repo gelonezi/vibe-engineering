@@ -161,8 +161,8 @@ issue body allows.
 
 The companions are optional. Every hand-over says what to do when the companion
 isn't there, so a missing plugin makes a step less thorough but never stops it.
-`update` checks which ones are installed, with `scripts/companions.sh`, and
-gives the command that installs each missing one.
+`update` and `setup` check which ones are installed, with
+`scripts/companions.sh`, and give the command that installs each missing one.
 
 Claude Code can install them automatically, through `dependencies` in
 `plugin.json`. That was tried and dropped, because a declared dependency is

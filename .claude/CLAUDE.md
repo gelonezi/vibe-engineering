@@ -28,6 +28,7 @@ bash tests/next/run.sh                 # runs next.sh board against a stand-in g
 bash tests/repo/run.sh                 # runs repo.sh's review thread commands and pr-edit against a stand-in gh and fixtures (needs jq)
 bash tests/vibe-dir/run.sh             # runs vibe-dir.sh in real git repositories it makes in a temporary folder (needs git; no jq, no GitHub)
 bash tests/guide/run.sh                # runs guide.sh the same way, and checks that this file is in .claude/ and that .gitignore does not ignore it (needs git; no jq, no GitHub)
+bash tests/setup/run.sh                # runs setup.sh against stand-in claude and node, a temporary settings folder and a temporary repository (needs git; tests allow with node and python3, each one that is installed)
 python docs/images/src/render.py [banner] [flow] [icon]   # re-render images after editing their sources (needs Chrome/Edge + Pillow)
 ```
 
@@ -55,8 +56,21 @@ board, never on the template.
   `scripts/vibe-dir.sh` makes the `.vibe` folder and keeps it out of git; it
   calls only `git`.
   `scripts/guide.sh` lists a repository's guide files; it calls only `git` too.
-  Skills reach them as `bash <skill-dir>/../../scripts/<name>.sh`. Scripts that
-  only one skill uses live in that skill's own `scripts/` folder.
+  `scripts/setup.sh` checks the tools the web app needs and the permission
+  rules for the read-only commands, and `allow` adds those rules. Only
+  `allow` needs more than Bash: it edits the settings file's JSON with node,
+  or python3 when node is missing, and changes nothing when neither is
+  there.
+  Skills reach them as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/<name>.sh`, which
+  Claude Code fills in within a plugin skill's text. Keep that form: the
+  rules `setup.sh` writes name that exact path, because Claude Code matches
+  a Bash rule against the command's text and doesn't resolve `..`. So a rule
+  never has a `*` inside its path, only at the end for the arguments, and a
+  new read-only command gets its rule by joining `READ_ONLY` in `setup.sh`.
+  A person runs `setup.sh allow`, never a skill: the rules widen what Claude
+  may do without asking. Scripts that only one skill uses live in that
+  skill's own `scripts/` folder, and a skill reaches them through its own
+  folder.
 - **Script output contract.** Scripts print machine-readable lines that the
   SKILL.md parses: `KEY=value` with documented exit codes (`check-auth.sh`,
   `update.sh`), or tab-separated rows (`projects.sh`). A `FIX=` line is shown to
@@ -173,7 +187,7 @@ board, never on the template.
   request by it when the branch name does not match.
 - **GitHub runs the script checks.** `.github/workflows/checks.yml` runs
   `tests/syntax.sh`, `tests/next/run.sh`, `tests/repo/run.sh`,
-  `tests/vibe-dir/run.sh` and `tests/guide/run.sh` on Linux,
+  `tests/vibe-dir/run.sh`, `tests/guide/run.sh` and `tests/setup/run.sh` on Linux,
   macOS and Windows (in Git Bash), for every pull request and every push to
   `main`. They need no Claude Code and no GitHub login, so the workflow has
   no secrets and can only read the repository. It does not run
@@ -215,7 +229,7 @@ board, never on the template.
 - **Plain words first:** a skill explains itself in language a person without
   an engineering background can follow. Docs and skills are written in plain,
   short sentences without em dashes.
-- All eight delivery skills exist, plus `ui`, `help` and `update`. The skills after
+- All eight delivery skills exist, plus `ui`, `help`, `update` and `setup`. The skills after
   `create-item` find an item's pull request by its branch name,
   `feature/<issueNumber>-<slug>`, which `develop` creates: keep that pattern.
 - Check a changed skill with Skill Creator's validator, from the skill-creator
@@ -233,8 +247,9 @@ board, never on the template.
 3. `description`/`displayName` appear in both `plugin.json` and
    `marketplace.json`; the marketplace entry wins, so change both together.
 4. Run the script checks: `bash tests/syntax.sh`, `bash tests/next/run.sh`,
-   `bash tests/repo/run.sh`, `bash tests/vibe-dir/run.sh` and
-   `bash tests/guide/run.sh`. GitHub runs the same five on Linux, macOS and
+   `bash tests/repo/run.sh`, `bash tests/vibe-dir/run.sh`,
+   `bash tests/guide/run.sh` and `bash tests/setup/run.sh`. GitHub runs the
+   same six on Linux, macOS and
    Windows for the pull request, and its checks must pass before the merge.
 5. Run `claude plugin validate . --strict` and, when the panel changed,
    `claude plugin test .`. These two run only by hand: GitHub does not run

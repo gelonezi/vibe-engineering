@@ -11,7 +11,7 @@ skill always verifies and asks first. The flow is described in
 [docs/concept.md](../../docs/concept.md).
 
 Every GitHub call goes through the scripts in the plugin's `scripts/` folder. Run them
-with `bash <skill-dir>/../../scripts/<name>.sh`; the steps below shorten that to
+with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/<name>.sh`; the steps below shorten that to
 `bash scripts/<name>.sh`. Never guess IDs: get each one from a script's output.
 
 ## 1. Check GitHub access

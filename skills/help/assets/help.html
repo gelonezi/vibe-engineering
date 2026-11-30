@@ -251,6 +251,12 @@
       <p class="ask">Ask: <span>"Update vibe-engineering"</span></p>
     </article>
 
+    <article class="card">
+      <header><h3>setup</h3><span class="badge ok">Available</span></header>
+      <p>Checks this computer: the companion plugins, the GitHub CLI and its login, the permission rules that let the skills read your board without asking each time, and Node.js for the web app. It offers a fix for each thing that is off, and changes nothing without your yes.</p>
+      <p class="ask">Ask: <span>"Set up vibe-engineering"</span></p>
+    </article>
+
   </div>
 </section>
 
@@ -263,7 +269,7 @@
     <li><b>Install the plugin in Claude Code.</b>
       <pre><code>/plugin marketplace add gelonezi/vibe-engineering
 /plugin install vibe-engineering@vibe-engineering</code></pre>
-      It works best with four companion plugins: <code>superpowers</code>, <code>code-review</code>, <code>claude-md-management</code> and <code>skill-creator</code>. Ask <code>update</code> for the commands that install them.</li>
+      It works best with four companion plugins: <code>superpowers</code>, <code>code-review</code>, <code>claude-md-management</code> and <code>skill-creator</code>. Ask <code>setup</code> to check them, and your GitHub login, with the commands that fix what is missing.</li>
     <li><b>Create a board.</b> Ask for one with <code>create-board</code>. It asks where the board goes, from a list of your account, organizations and repositories. An existing board works too, if it has the six columns above.</li>
     <li><b>Name the board every time.</b> Every skill asks which board to use. Give its link, or its name. A skill never picks one for you. The side panel is the one exception: it shows the board you named last in that folder, with a button to change it.</li>
     <li><b>Open the panel.</b> Ask <code>ui</code> to show your board beside the chat. Each item gets a button for its next step. Type <code>/vibe-board</code> to open it again on the same board. It needs Claude Code 2.1.287 or later on your computer; anywhere else, <code>ui</code> lists the next steps in the chat.</li>
@@ -291,7 +297,7 @@
     <div class="rule"><b>You can't approve your own PR</b><p>GitHub blocks it. Working solo, <code>review</code> posts plain comments and <code>approve</code> merges without a formal approval. If branch protection requires one, the skill stops and tells you.</p></div>
     <div class="rule"><b>Merging can't be undone</b><p><code>approve</code> shows the checks and any unresolved threads, and asks for your confirmation first.</p></div>
     <div class="rule"><b>Cloud sessions can't reach boards</b><p>On claude.ai, GitHub Projects is out of reach. There <code>create-board</code> sends you to Claude Code on your computer, or guides you through copying the board by hand. <code>create-item</code> can shape the idea with you and guide you through adding it yourself. The other board skills need your computer for now.</p></div>
-    <div class="rule"><b>Companion plugins</b><p>Some skills hand part of their work to <code>superpowers</code>, <code>code-review</code> and <code>claude-md-management</code>, when they are installed. They are optional: if one is missing, the skill does that part itself. Your project's guide may be <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code>: the skills find it in either place, and tell a companion where it is. <code>update</code> tells you which are missing and how to install them.</p></div>
+    <div class="rule"><b>Companion plugins</b><p>Some skills hand part of their work to <code>superpowers</code>, <code>code-review</code> and <code>claude-md-management</code>, when they are installed. They are optional: if one is missing, the skill does that part itself. Your project's guide may be <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code>: the skills find it in either place, and tell a companion where it is. <code>setup</code> tells you which are missing and how to install them.</p></div>
     <div class="rule"><b>Splitting an item</b><p>When one item becomes several, the original stays as the parent and each child is a sub-issue carrying its own copy of the text. The parent closes when the last child is done.</p></div>
     <div class="rule"><b>Text accumulates</b><p>Every section goes into the same item. GitHub stops at about 65,000 characters, so <code>promote-ready</code> warns before reaching it.</p></div>
   </div>

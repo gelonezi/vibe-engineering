@@ -124,6 +124,10 @@ A template is the project standard applied before the first commit.
   `check-auth.sh`, `companions.sh`, `update.sh` and the rest of `repo.sh`.
   The side panel has its first tests, run by hand with
   `claude plugin test .`.
+- [x] `setup`: checks the companion plugins, the GitHub CLI and its login,
+  the permission rules for the plugin's read-only commands, and the tools the
+  web app needs, and gives a fix for each. The person adds the rules with one
+  command, and `tests/setup/run.sh` tests the script.
 - [ ] An eval suite that runs each skill against a throwaway board.
 - [ ] A changelog, and a rule for what a version number means.
 - [ ] A listing in Anthropic's plugin directory.

@@ -99,8 +99,10 @@ A template is the project standard applied before the first commit.
   `start-here` can open it once the first item exists.
 - [x] The app's Guide screen: every step, what it picks up, writes and asks,
   and the rules every skill keeps.
-- [ ] The app's Health check: GitHub access and the companion plugins, with a
-  fix for each thing that is off.
+- [x] The app's Health check: GitHub access, the connection to Claude Code
+  and the companion plugins, with a fix for each thing that is off.
+- [ ] The Health check's next part: the plugin's version, the permission rules
+  for its read-only commands, and the board's shape.
 - [ ] The app's Item page, and the review checklist ticked in the app.
 - [ ] `start-here`: one skill that walks a person from "I have an idea for an
   app" to a repository, a board and a first item. It drives the other skills

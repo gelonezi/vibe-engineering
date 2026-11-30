@@ -249,3 +249,28 @@ main { padding: 20px 32px 48px; display: flex; flex-direction: column; gap: 14px
 .tile span { font-size: 14.5px; }
 .tile code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
 .skill-note a { color: #ffffff; font-weight: 600; }
+
+/* The Health check */
+.health { display: flex; flex-direction: column; gap: 18px; max-width: 1000px; }
+.health-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.health-actions { display: flex; align-items: center; gap: 10px; }
+.health-groups { display: flex; flex-direction: column; gap: 18px; }
+.health-group { display: flex; flex-direction: column; gap: 8px; }
+.health-group h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--heading); }
+.health-group > p { margin: 0 0 2px; font-size: 14.5px; }
+.health-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.health-row.warn, .health-row.bad { border-left: 5px solid var(--orange); }
+.mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.mark.ok { background: var(--ok); color: var(--ok-text); border: 1px solid var(--ok-line); }
+.mark.ok svg { width: 12px; height: 12px; }
+.mark.ok svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark.warn, .mark.bad { background: var(--wait); border: 1px solid var(--wait-line); }
+.mark.warn::after, .mark.bad::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+.row-body { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.row-body strong { font-size: 15.5px; color: var(--heading); }
+.row-body span { font-size: 14.5px; }
+.row-body code { margin-top: 4px; align-self: flex-start; font-family: var(--mono); font-size: 13px; background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; overflow-wrap: anywhere; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row-actions a.ghost { display: inline-flex; align-items: center; text-decoration: none; }
+.nav-link .dot { margin-right: 6px; vertical-align: middle; }
+@media (max-width: 1500px) { #read-at { display: none; } .top { gap: 8px 12px; } }

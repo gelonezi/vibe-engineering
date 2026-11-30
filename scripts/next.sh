@@ -137,7 +137,7 @@ case "$cmd" in
       --jq 'def checks: (.commits.nodes[0].commit.statusCheckRollup.state // "")
               | if . == "SUCCESS" then "pass" elif . == "FAILURE" or . == "ERROR" then "fail"
                 elif . == "PENDING" or . == "EXPECTED" then "pending" else "none" end;
-        def has($h): any(.[]; . == $h);
+        def heading($h): any(.[]; . == $h);
         .data.node.items.nodes[]? | [
         .id,
         (.fieldValueByName.name // "~"),
@@ -152,9 +152,9 @@ case "$cmd" in
           | "\(.url) \(checks)"] | first // "- -"),
         (if .type == "PULL_REQUEST" then "---"
          else [(.content.body // "") | split("\n")[] | sub("[ \t\r]+$"; "")]
-           | (if has("## Idea") then "I" else "-" end)
-           + (if has("## High-level design") then "H" else "-" end)
-           + (if has("## Spec") then "S" else "-" end) end),
+           | (if heading("## Idea") then "I" else "-" end)
+           + (if heading("## High-level design") then "H" else "-" end)
+           + (if heading("## Spec") then "S" else "-" end) end),
         (.content.title // "")
       ] | @tsv')"
     [ -n "$rows" ] || exit 0

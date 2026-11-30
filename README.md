@@ -7,7 +7,7 @@
 a workflow worth following.
 
 ![Status: beta](https://img.shields.io/badge/status-beta-f0883e)
-![Version 0.5.16](https://img.shields.io/badge/version-0.5.16-5b4be6)
+![Version 0.5.17](https://img.shields.io/badge/version-0.5.17-5b4be6)
 [![MIT license](https://img.shields.io/badge/license-MIT-5b4be6)](LICENSE)
 
 [Quick start](#quick-start) ·
@@ -144,6 +144,10 @@ the step can't run in that session (the item is in another repository, or
 and says where to paste them. The app only reads the board, reads it again
 whenever Claude finishes, and never changes anything on GitHub itself.
 
+The **Guide** screen tells each step's story: what it picks up, what it writes,
+what it asks you and where the item ends, with the words to say it in Claude
+Code. Then the rules every skill keeps.
+
 Type `/vibe-board` to open the app again on the board it showed last.
 
 It needs Claude Code 2.1.287 or later and Node.js 22 or later on your own
@@ -268,7 +272,7 @@ hooks/
 app/
   server.mjs           the app's server: Node 22, built-in modules only
   lib/                 the server's modules: the board, a press, git, running scripts
-  public/              the page: HTML, CSS and JavaScript, no build
+  public/              the page: HTML, CSS and JavaScript, no build; guide.js holds the Guide's text
 scripts/               helper scripts shared by the skills, for GitHub, for .vibe/ and for finding a project's guide
 skills/
   <skill-name>/

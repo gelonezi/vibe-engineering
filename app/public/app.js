@@ -1,6 +1,7 @@
 // The page. It shows what the server sends and asks it to press a step; it
 // changes nothing itself. Every text from GitHub is set with textContent.
 import { SKILLS, STATIONS } from './skills.js'
+import { HELPERS, RULES, STEPS } from './guide.js'
 
 const key = new URLSearchParams(location.search).get('key') || sessionStorage.getItem('vibe-key') || ''
 sessionStorage.setItem('vibe-key', key)
@@ -106,7 +107,13 @@ const pickSkill = skill => {
   for (const pill of document.querySelectorAll('.skill-pill')) pill.setAttribute('aria-pressed', String(pill.dataset.skill === pickedSkill))
   const info = SKILLS[pickedSkill]
   skillNote.hidden = !info
-  if (info) skillNote.replaceChildren(el('strong', { text: `vibe-engineering:${pickedSkill}` }), el('p', { text: info.what }), el('p', { text: `Ends in ${info.ends}.` }))
+  if (info) {
+    skillNote.replaceChildren(
+      el('strong', { text: `vibe-engineering:${pickedSkill}` }),
+      el('p', { text: info.what }),
+      el('p', {}, `Ends in ${info.ends}. `, el('a', { href: `#guide/${pickedSkill}`, text: 'Read it in the guide' })),
+    )
+  }
 }
 const drawMap = counts => {
   $('map-skills').replaceChildren(
@@ -271,6 +278,54 @@ $('change-board').addEventListener('click', event => pressStep(null, 'ui', event
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !gone) api('/api/refresh', { why: 'visible' }).catch(() => {})
 })
+
+/* The Guide, drawn once: it reads nothing from GitHub. */
+const guideStep = id => {
+  const step = STEPS.find(each => each.id === id) || STEPS.find(each => each.skill === id) || STEPS[2]
+  for (const link of $('guide-steps').children) link.setAttribute('aria-current', String(link.dataset.id === step.id))
+  $('guide-step').replaceChildren(
+    el('div', { class: 'guide-step-head' }, el('h2', { text: step.label }), el('span', { class: 'badge', text: `vibe-engineering:${step.skill}` }), el('span', { class: 'moves', text: step.moves })),
+    el('p', { text: step.what }),
+    el(
+      'dl',
+      { class: 'facts' },
+      el('dt', { text: 'Picks up' }), el('dd', { text: step.picks }),
+      el('dt', { text: 'Writes' }), el('dd', { text: step.writes }),
+      el('dt', { text: 'Asks you' }), el('dd', { text: step.asks }),
+      el('dt', { text: 'Ends in' }), el('dd', { text: step.ends }),
+    ),
+    el(
+      'div',
+      { class: 'say' },
+      el('strong', { text: 'Say it in Claude Code, in your own words' }),
+      el('div', { class: 'command' }, el('code', { text: step.say }), el('button', { type: 'button', class: 'ghost', text: 'Copy', onclick: async () => toast((await copy(step.say)) ? 'Copied.' : 'Select the words and copy them.') })),
+      el('span', { class: 'small muted', text: 'Or press the step\'s button on an item, and the app sends the words for you.' }),
+    ),
+  )
+}
+const drawGuide = () => {
+  $('guide-steps').replaceChildren(...STEPS.map(step => el('a', { href: `#guide/${step.id}`, 'data-id': step.id }, el('span', { text: step.label }), el('span', { text: step.skill }))))
+  $('guide-helpers').replaceChildren(...HELPERS.map(helper => el('div', { class: 'tile' }, el('strong', { text: helper.label }), el('code', { text: `vibe-engineering:${helper.skill}` }), el('span', { text: helper.what }))))
+  $('guide-rules').replaceChildren(...RULES.map(rule => el('div', { class: 'tile' }, el('strong', { text: rule.title }), el('span', { text: rule.text }))))
+}
+drawGuide()
+
+/* Screens: #board, #guide, #guide/<step> */
+const route = () => {
+  const [screen, step] = location.hash.slice(1).split('/')
+  const guide = screen === 'guide'
+  $('guide-view').hidden = !guide
+  $('board-view').hidden = guide
+  $('nav-guide').toggleAttribute('aria-current', guide)
+  $('nav-board').toggleAttribute('aria-current', !guide)
+  if (guide) {
+    $('nav-guide').setAttribute('aria-current', 'page')
+    guideStep(step)
+    if (step) $('guide-step').scrollIntoView({ block: 'nearest' })
+  } else $('nav-board').setAttribute('aria-current', 'page')
+}
+addEventListener('hashchange', route)
+route()
 
 /* Live updates from the server */
 const connect = () => {

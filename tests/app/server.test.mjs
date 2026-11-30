@@ -106,13 +106,18 @@ test('the page needs its key', async () => {
 })
 
 test('a request for another host name is refused', async () => {
-  const response = await new Promise(resolve => {
-    import('node:http').then(({ request }) => {
-      const req = request(`${origin}/api/state`, { headers: { Host: 'evil.example:4790', 'X-Page-Key': PAGE_KEY } }, resolve)
-      req.end()
+  const { request } = await import('node:http')
+  // The whole answer is read and the connection closed, so nothing is left
+  // open when the server stops (Windows reports a reset socket otherwise).
+  const status = await new Promise((resolve, reject) => {
+    const req = request(`${origin}/api/state`, { agent: false, headers: { Host: 'evil.example:4790', 'X-Page-Key': PAGE_KEY, Connection: 'close' } }, response => {
+      response.resume()
+      response.on('end', () => resolve(response.statusCode))
     })
+    req.on('error', reject)
+    req.end()
   })
-  assert.equal(response.statusCode, 421)
+  assert.equal(status, 421)
 })
 
 test('a press from another site is refused', async () => {
